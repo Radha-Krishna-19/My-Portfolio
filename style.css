@@ -1357,3 +1357,5 @@ main { position: relative; z-index: 1; }
 [data-theme="light"] #experience,
 [data-theme="light"] #projects,
 [data-theme="light"] #achievements { background: transparent; }
+/* light mode cursor light: faint wash of the red accent instead of a white fog on white paper */
+[data-theme="light"] { --light-tint: rgba(231, 49, 33, .06); }
