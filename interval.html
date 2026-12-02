@@ -35,7 +35,7 @@
         <dl class="case-facts">
           <div><dt class="mono">Role</dt><dd>Designed and built end to end (with AI assistance), rebuilt from a team-of-3 project</dd></div>
           <div><dt class="mono">Stack</dt><dd>Python · FastAPI · MongoDB 8 · React 19 · Socket.IO · Docker · GitHub Actions</dd></div>
-          <div><dt class="mono">Proof</dt><dd>320 server tests · 10 browser journeys · 43/43 mutation checks caught</dd></div>
+          <div><dt class="mono">Proof</dt><dd>381 server tests · 10 browser journeys · 43/43 mutation checks caught</dd></div>
         </dl>
         <p class="case-links"><a class="btn btn-primary" href="https://github.com/Radha-Krishna-19/interval" target="_blank" rel="noopener">Source on GitHub ↗</a></p>
       </div>
@@ -88,9 +88,21 @@
     </section>
 
     <section class="case-section">
+      <h2>How it is run</h2>
+      <ul class="proof three">
+        <li><b class="num">6</b><span>alert rules (app down, error rate, slow requests, kitchen overload, wrong ready times, stuck refunds) on Prometheus metrics, with a Grafana dashboard and JSON logs that carry no personal data</span></li>
+        <li><b class="num">6</b><span>SQL reports (running totals, best sellers per canteen, no-show rate, kitchen speed) over a MySQL copy of finished orders, tested on a real MySQL service in CI</span></li>
+        <li><b class="num">TOTP</b><span>authenticator-app two-step sign-in written to the RFC 6238 standard, with replay protection and recovery codes</span></li>
+        <li><b class="num">1</b><span>command restores a checksummed backup into a fresh database; tests prove the round trip, including unique indexes</span></li>
+        <li><b class="num">15s</b><span>a manager status page that refreshes itself: orders at each stage, plain-words warnings and refunds waiting, with no tools to learn</span></li>
+        <li><b class="num">AI</b><span>an incident assistant turns firing alerts into a ticket with first checks; plain rules choose the cause and an AI model may only reword it</span></li>
+      </ul>
+    </section>
+
+    <section class="case-section">
       <h2>How I know it works</h2>
       <ul class="proof">
-        <li><b class="num">320</b><span>server tests against a real MongoDB replica set, including races and attacks</span></li>
+        <li><b class="num">381</b><span>server tests against a real MongoDB replica set, including races and attacks</span></li>
         <li><b class="num">43/43</b><span>protections broken on purpose by a mutation script; a test fails every time</span></li>
         <li><b class="num">10</b><span>browser journeys: two devices, live updates, a lost network reply, accessibility checks in light and dark</span></li>
         <li><b class="num">0</b><span>requests to other companies; the CI pipeline checks the Docker image refuses unsafe settings</span></li>

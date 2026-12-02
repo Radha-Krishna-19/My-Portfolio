@@ -35,6 +35,7 @@
   <script defer src="vendor/emailjs.min.js"></script>
 
   <script defer src="script.js"></script>
+  <script defer src="glass.js"></script>
   <script defer src="cmdk.js"></script>
 </head>
 <body>
@@ -208,7 +209,7 @@
             <div class="work-visual">
               <span class="work-num">01</span>
               <span class="work-chip mono">Full-stack</span>
-              <ul class="work-spec"><li><span class="mono">Stack</span><span>React · FastAPI · MongoDB</span></li><li><span class="mono">Queue</span><span>Live ready time · overload guard</span></li><li><span class="mono">Money</span><span>Signed payments · refunds once</span></li><li><span class="mono">Tests</span><span>310 server tests · 40/40 mutations</span></li></ul>
+              <ul class="work-spec"><li><span class="mono">Stack</span><span>React · FastAPI · MongoDB</span></li><li><span class="mono">Queue</span><span>Live ready time · overload guard</span></li><li><span class="mono">Money</span><span>Signed payments · refunds once</span></li><li><span class="mono">Tests</span><span>381 server tests · 43/43 mutations</span></li></ul>
             </div>
             <div class="work-body">
               <span class="project-status mono">In progress</span>
@@ -216,7 +217,7 @@
               <p class="work-summary">Order and pay for canteen food from your phone, see the real queue and an honest ready time, and collect with a code instead of standing in line. Built for any organisation&#39;s canteens; first set up for my college.</p>
               <div class="work-cols">
                 <div><h4 class="mono">How it started</h4><p>It began as Campus Bites, a team-of-3 canteen app. Reviewing it later, I found serious flaws: the browser sent its own prices (anyone could order for ₹1), stock was never checked, anyone could join live-order updates, and a missing secret fell back to a default anyone could guess. Its booked pickup slots also failed in practice: everyone booked the bell time and the kitchen couldn&#39;t keep up.</p></div>
-                <div><h4 class="mono">What changed in the rebuild</h4><ul class="work-built"><li>Prices come only from the server</li><li>Stock is taken in one atomic database step, so the last dosa sells once even under simultaneous orders</li><li>httpOnly-cookie login; staff roles limited to their own canteen</li><li>Booked pickup slots replaced by a live kitchen queue with an honest ready time; past the manager&#39;s wait limit, new orders are refused, and the check can&#39;t be raced</li><li>Pay in the app (test mode): only a signed gateway confirmation or webhook moves an order to the kitchen; refunds are sent exactly once, with retries</li><li>310 server tests on a real database, 10 browser journeys, and 40 protections broken on purpose that a test must catch</li></ul></div>
+                <div><h4 class="mono">What changed in the rebuild</h4><ul class="work-built"><li>Prices come only from the server</li><li>Stock is taken in one atomic database step, so the last dosa sells once even under simultaneous orders</li><li>httpOnly-cookie login; staff roles limited to their own canteen</li><li>Booked pickup slots replaced by a live kitchen queue with an honest ready time; past the manager&#39;s wait limit, new orders are refused, and the check can&#39;t be raced</li><li>Only a signed gateway confirmation or webhook moves an order to the kitchen; refunds are sent exactly once, with retries</li><li>Run like a service: authenticator-app two-step sign-in, Prometheus metrics with alert rules and a Grafana dashboard, JSON logs, a SQL reporting database and checksummed, restore-tested backups</li><li>381 server tests on a real database, 10 browser journeys, and 43 protections broken on purpose that a test must catch</li></ul></div>
               </div>
               <div class="project-tags"><span>Python</span><span>FastAPI</span><span>MongoDB</span><span>React</span><span>Socket.IO</span><span>Docker</span><span>GitHub Actions</span></div>
               <div class="work-foot"><span class="work-links"><a href="interval.html" class="work-link">Case study and demo <span>→</span></a><a href="https://github.com/Radha-Krishna-19/interval" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
@@ -226,7 +227,7 @@
             <div class="work-visual">
               <span class="work-num">02</span>
               <span class="work-chip mono">Full-stack</span>
-              <ul class="work-spec"><li><span class="mono">Stack</span><span>React · Node/Express · MongoDB</span></li><li><span class="mono">Access</span><span>Role-based access control</span></li><li><span class="mono">Core</span><span>Bookings + reallocation engine</span></li><li><span class="mono">Ops</span><span>Docker Compose · CI · tests</span></li></ul>
+              <ul class="work-spec"><li><span class="mono">Stack</span><span>React · Node/Express · MongoDB</span></li><li><span class="mono">Access</span><span>Role-based access control</span></li><li><span class="mono">Core</span><span>Bookings + reallocation engine</span></li><li><span class="mono">Ops</span><span>Docker · CI · health + metrics</span></li></ul>
             </div>
             <div class="work-body">
               <span class="project-status mono">Shipped</span>
@@ -234,7 +235,7 @@
               <p class="work-summary">Hall booking and reallocation platform for campus, rebuilt in my own repo after starting as a team project.</p>
               <div class="work-cols">
                 <div><h4 class="mono">What it does</h4><p>Faculty and coordinators book halls; when a booking clashes or is cancelled, the reallocation engine moves it to a suitable free room. Admins get usage reports and forecasts, and every change is recorded in an audit log.</p></div>
-                <div><h4 class="mono">What I built</h4><ul class="work-built"><li>Role-based access middleware for admin, coordinator and faculty roles</li><li>Booking core and the reallocation engine</li><li>Forecasting reports and audit logs</li><li>Docker Compose setup, GitHub Actions CI and automated tests</li></ul></div>
+                <div><h4 class="mono">What I built</h4><ul class="work-built"><li>Role-based access middleware for admin, coordinator and faculty roles</li><li>Booking core and the reallocation engine</li><li>Forecasting reports and audit logs</li><li>Docker Compose setup, GitHub Actions CI and automated tests</li><li>Operations layer: health check, token-protected Prometheus metrics, a Docker health check, and calendar (.ics) export of approved bookings</li></ul></div>
               </div>
               <div class="project-tags"><span>Node.js</span><span>Express</span><span>React</span><span>MongoDB</span><span>Docker</span><span>GitHub Actions</span></div>
               <div class="work-foot"><span class="work-links"><a href="https://github.com/Radha-Krishna-19/campus-resource-management" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
@@ -244,17 +245,17 @@
             <div class="work-visual">
               <span class="work-num">03</span>
               <span class="work-chip mono">Software · Algorithms</span>
-              <ul class="work-spec"><li><span class="mono">Rules</span><span>Fully legal moves · castling · en passant</span></li><li><span class="mono">Search</span><span>Minimax · alpha-beta pruning</span></li><li><span class="mono">Eval</span><span>Material + piece-square tables</span></li><li><span class="mono">UI</span><span>pygame · play vs engine</span></li></ul>
+              <ul class="work-spec"><li><span class="mono">Rules</span><span>Fully legal moves · castling · en passant</span></li><li><span class="mono">Search</span><span>Alpha-beta · iterative deepening · transposition table</span></li><li><span class="mono">Web</span><span>FastAPI API · React board · Docker</span></li><li><span class="mono">Tests</span><span>Perft on 6 standard positions · 96 tests</span></li></ul>
             </div>
             <div class="work-body">
               <span class="project-status mono">In progress</span>
               <h3 class="work-title">Chess Engine</h3>
               <p class="work-summary">A chess engine in Python with no chess libraries.</p>
               <div class="work-cols">
-                <div><h4 class="mono">What it does</h4><p>Every rule is implemented by hand: legal move generation including castling, en passant and promotion, plus draws by repetition and the 50-move rule. The engine searches with minimax and alpha-beta pruning, and a pygame app lets you play against it.</p></div>
-                <div><h4 class="mono">What I built</h4><ul class="work-built"><li>Started from my own move generator</li><li>Board representation and legal-move filtering</li><li>Search with alpha-beta pruning and a static evaluation</li><li>pygame front end that talks to the engine over a small text protocol</li></ul></div>
+                <div><h4 class="mono">What it does</h4><p>Every rule is implemented by hand: legal move generation including castling, en passant and promotion, plus draws by repetition and the 50-move rule. The engine searches with minimax and alpha-beta pruning, and you can play against it in the browser (FastAPI backend, React board) or in a pygame app.</p></div>
+                <div><h4 class="mono">What I built</h4><ul class="work-built"><li>Started from my own move generator</li><li>Board representation and legal-move filtering</li><li>Search: iterative deepening, alpha-beta with PVS, quiescence, a Zobrist-hashed transposition table, null-move pruning and late-move reductions</li><li>Move generation verified with perft counts on the start position and the five standard hard positions, plus checks that the incremental hash always matches a fresh one</li><li>A small web API around the engine (replays the moves, rejects illegal ones, one search at a time with a time cap, Prometheus metrics), with tests that also found and fixed a real bug where a timed-out search left the board half-played</li><li>pygame front end that talks to the engine over a small text protocol</li></ul></div>
               </div>
-              <div class="project-tags"><span>Python</span><span>Algorithms</span><span>pygame</span><span>pytest</span></div>
+              <div class="project-tags"><span>Python</span><span>Algorithms</span><span>FastAPI</span><span>React</span><span>pytest</span></div>
               <div class="work-foot"><span class="work-links"><a href="https://github.com/Radha-Krishna-19/Stockfish-Style-Chess-Engine" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
             </div>
           </article>
@@ -262,7 +263,7 @@
             <div class="work-visual">
               <span class="work-num">04</span>
               <span class="work-chip mono">Team project · ML</span>
-              <ul class="work-spec"><li><span class="mono">Input</span><span>Webcam → MediaPipe landmarks</span></li><li><span class="mono">Model</span><span>1D-CNN sign classifier</span></li><li><span class="mono">Backend</span><span>FastAPI + WebSockets</span></li><li><span class="mono">Frontend</span><span>React</span></li></ul>
+              <ul class="work-spec"><li><span class="mono">Input</span><span>Webcam → MediaPipe landmarks</span></li><li><span class="mono">Model</span><span>1D-CNN · 95.95% on held-out clips · 261 signs</span></li><li><span class="mono">Backend</span><span>FastAPI + WebSockets</span></li><li><span class="mono">Frontend</span><span>React</span></li></ul>
             </div>
             <div class="work-body">
               <span class="project-status mono">In progress</span>
@@ -310,18 +311,13 @@
           <h4>Spotube Case Study</h4>
           <p>Reverse-engineered case study on how Python functions power the Spotube music app.</p>
         </div>
-        <div class="mini-card" data-category="web" data-reveal>
-          <div class="mini-top"><span class="mono mini-num">03</span><span class="mono mini-stack">JavaScript · UI</span></div>
-          <h4>Local Chess UI</h4>
-          <p>A local chess interface linked to and playable against the original chess engine website.</p>
-        </div>
         <div class="mini-card" data-category="embedded" data-reveal>
-          <div class="mini-top"><span class="mono mini-num">04</span><span class="mono mini-stack">TinkerCAD · Sensors</span></div>
+          <div class="mini-top"><span class="mono mini-num">03</span><span class="mono mini-stack">TinkerCAD · Sensors</span></div>
           <h4>Plant Monitoring System</h4>
           <p>Sensor-driven plant health monitoring circuit prototyped and simulated in TinkerCAD.</p>
         </div>
         <div class="mini-card" data-category="software" data-reveal>
-          <div class="mini-top"><span class="mono mini-num">05</span><span class="mono mini-stack">Python · Ropes / Piece table</span></div>
+          <div class="mini-top"><span class="mono mini-num">04</span><span class="mono mini-stack">Python · Ropes / Piece table</span></div>
           <h4>Python Notepad</h4>
           <p>A from-scratch notepad app in Python built using ropes, piece tables and stacks for efficient text editing.</p>
         </div>
@@ -352,6 +348,11 @@
           <h3>Tools &amp; DevOps</h3>
           <div class="skill-tags"><span><i class="devicon-git-plain"></i>Git</span><span><i class="devicon-githubactions-plain"></i>GitHub Actions</span><span><i class="devicon-docker-plain"></i>Docker <em>basics</em></span><span>pytest</span><span><i class="devicon-amazonwebservices-plain-wordmark"></i>AWS <em>course</em></span></div>
           <p class="skill-foot mono">Also from coursework — machine learning, deep learning (PyTorch)</p>
+        </div>
+        <div class="skill-category skill-wide" data-reveal>
+          <h3>Monitoring &amp; Operations</h3>
+          <div class="skill-tags"><span><i class="devicon-prometheus-original"></i>Prometheus</span><span><i class="devicon-grafana-plain"></i>Grafana</span><span>Alert rules</span><span>Structured JSON logs</span><span>Health checks</span><span><i class="devicon-mysql-plain"></i>SQL reports (CTEs, window functions)</span><span>Two-step sign-in (TOTP)</span><span>Tested backup &amp; restore</span></div>
+          <p class="skill-foot mono">Built into Interval, with tests and CI</p>
         </div>
       </div>
     </section>

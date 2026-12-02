@@ -1359,3 +1359,20 @@ main { position: relative; z-index: 1; }
 [data-theme="light"] #achievements { background: transparent; }
 /* light mode cursor light: faint wash of the red accent instead of a white fog on white paper */
 [data-theme="light"] { --light-tint: rgba(231, 49, 33, .06); }
+
+/* v29 — refractive glass (Chromium; others keep blur). Small curved surfaces bend what is behind them. */
+.glass-refract .nav-menu {
+  backdrop-filter: url(#lg-pill) blur(1.5px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06), 0 10px 30px -14px rgba(0,0,0,.6);
+}
+.glass-refract .nav-glow {
+  backdrop-filter: url(#lg-lens) saturate(170%) brightness(1.08);
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03));
+}
+.glass-refract .spec-card, .glass-refract .float-card {
+  backdrop-filter: url(#lg-card) blur(2px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 1px 0 0 rgba(255,255,255,.06), 0 24px 50px -20px rgba(0,0,0,.85);
+}
+[data-theme="light"].glass-refract .nav-menu, [data-theme="light"] .glass-refract .nav-menu { box-shadow: inset 0 1px 0 #fff, 0 10px 26px -14px rgba(0,0,0,.25); }
+
+.skills-grid .skill-wide { grid-column: 1 / -1; }
