@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/devicon@2.15.1/devicon.min.css" integrity="sha384-mTX5j/NIzlehkuOql3BYfNpkDrnvRHS5S7V3ctncUhJjtlL1+85q8lCKi8A5sUb+" crossorigin="anonymous">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="case.css" />
 
   <!-- Animation engine (vendored, no CDN dependency) -->
   <script defer src="vendor/gsap.min.js"></script>
@@ -34,6 +35,7 @@
   <script defer src="vendor/emailjs.min.js"></script>
 
   <script defer src="script.js"></script>
+  <script defer src="cmdk.js"></script>
 </head>
 <body>
   <!-- Ambient layers -->
@@ -55,6 +57,7 @@
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="nav-right">
+      <button class="cmdk-hint" type="button" data-cmdk aria-label="Open command menu (Control K)"><span class="mono">Ctrl K</span></button>
       <button class="theme-toggle" id="themeToggle" aria-label="Switch to light mode">
         <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
@@ -177,8 +180,8 @@
           <span class="exp-badge mono">Internship</span>
         </div>
         <div class="xp-main">
-          <h3>DevOps Research Intern <span class="xp-at">· Sybergate Solutions</span></h3>
-          <p class="xp-project">Predictive Maintenance (PdM) project, Phase 2 — chlor-alkali electrolyzers</p>
+          <h3>Research Intern <span class="xp-at">· Sybergate Solutions</span></h3>
+          <p class="xp-project">Predictive Maintenance (PdM) project — chlor-alkali electrolyzers</p>
           <ul class="xp-points">
             <li>Set up the team's Docker dev containers so everyone worked in the same environment, and co-presented a session on dev containers and Dockerfiles.</li>
             <li>Built the GitHub Actions CI pipeline running pytest, and added ruff and mypy to the project tooling.</li>
@@ -209,14 +212,14 @@
             </div>
             <div class="work-body">
               <span class="project-status mono">In progress</span>
-              <h3 class="work-title">Interval</h3>
+              <h3 class="work-title vt-interval">Interval</h3>
               <p class="work-summary">Order and pay for canteen food from your phone, see the real queue and an honest ready time, and collect with a code instead of standing in line. Built for any organisation&#39;s canteens; first set up for my college.</p>
               <div class="work-cols">
                 <div><h4 class="mono">How it started</h4><p>It began as Campus Bites, a team-of-3 canteen app. Reviewing it later, I found serious flaws: the browser sent its own prices (anyone could order for ₹1), stock was never checked, anyone could join live-order updates, and a missing secret fell back to a default anyone could guess. Its booked pickup slots also failed in practice: everyone booked the bell time and the kitchen couldn&#39;t keep up.</p></div>
                 <div><h4 class="mono">What changed in the rebuild</h4><ul class="work-built"><li>Prices come only from the server</li><li>Stock is taken in one atomic database step, so the last dosa sells once even under simultaneous orders</li><li>httpOnly-cookie login; staff roles limited to their own canteen</li><li>Booked pickup slots replaced by a live kitchen queue with an honest ready time; past the manager&#39;s wait limit, new orders are refused, and the check can&#39;t be raced</li><li>Pay in the app (test mode): only a signed gateway confirmation or webhook moves an order to the kitchen; refunds are sent exactly once, with retries</li><li>310 server tests on a real database, 10 browser journeys, and 40 protections broken on purpose that a test must catch</li></ul></div>
               </div>
               <div class="project-tags"><span>Python</span><span>FastAPI</span><span>MongoDB</span><span>React</span><span>Socket.IO</span><span>Docker</span><span>GitHub Actions</span></div>
-              <div class="work-foot"><span class="work-links"><a href="https://github.com/Radha-Krishna-19/interval" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
+              <div class="work-foot"><span class="work-links"><a href="interval.html" class="work-link">Case study and demo <span>→</span></a><a href="https://github.com/Radha-Krishna-19/interval" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
             </div>
           </article>
           <article class="work-card big">

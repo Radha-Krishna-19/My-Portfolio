@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interval — case study · P.M. Radha Krishna</title>
+  <meta name="description" content="Interval: canteen ordering and payments with a kitchen queue that learns, built and tested like a production service." />
+  <meta name="theme-color" content="#08080b" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i8G1RqWKTB16ieyOx3XiOQ1ebfKNZNnpSWcodcdJuiA='; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23d4ff3f'/%3E%3C/svg%3E" />
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('rk-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="case.css" />
+  <script defer src="case.js"></script>
+  <script defer src="cmdk.js"></script>
+</head>
+<body class="case">
+  <nav class="case-nav">
+    <a href="index.html#work" class="case-back" data-cursor="link">← All projects</a>
+    <div class="case-nav-right">
+      <button class="cmdk-hint" type="button" data-cmdk aria-label="Open command menu (Control K)"><span class="mono">Ctrl K</span></button>
+      <a href="RESUME.pdf" download="P.M._Radha_Krishna_Resume.pdf" class="nav-pill">Resume ↓</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="case-hero">
+      <div class="case-hero-copy">
+        <p class="project-status mono">In progress · runs locally and in Docker · not deployed yet</p>
+        <h1 class="case-title">Interval</h1>
+        <p class="case-lede">Order and pay for canteen food from your phone, see the real kitchen queue with an honest ready time, and collect with a code instead of standing in line. Built for any organisation's canteens; first set up for my college.</p>
+        <dl class="case-facts">
+          <div><dt class="mono">Role</dt><dd>Designed and built end to end (with AI assistance), rebuilt from a team-of-3 project</dd></div>
+          <div><dt class="mono">Stack</dt><dd>Python · FastAPI · MongoDB 8 · React 19 · Socket.IO · Docker · GitHub Actions</dd></div>
+          <div><dt class="mono">Proof</dt><dd>320 server tests · 10 browser journeys · 43/43 mutation checks caught</dd></div>
+        </dl>
+        <p class="case-links"><a class="btn btn-primary" href="https://github.com/Radha-Krishna-19/interval" target="_blank" rel="noopener">Source on GitHub ↗</a></p>
+      </div>
+      <figure class="phone" aria-label="Recorded demo: a student orders, pays in test mode, watches the token turn ready and collects with a code">
+        <div class="phone-screen">
+          <video class="demo" src="assets/interval/student.mp4" poster="assets/interval/student-poster.webp" muted loop playsinline autoplay preload="metadata"></video>
+        </div>
+        <figcaption class="mono">Student phone · real app, recorded · payments in test mode</figcaption>
+      </figure>
+    </header>
+
+    <section class="case-section">
+      <h2>The problem</h2>
+      <div class="case-cols">
+        <p>A 20-minute break, one canteen counter, three hundred people. The queue to pay, the queue to collect, and a kitchen buried by everyone arriving at once. The first version, Campus Bites, let students book a pickup time.</p>
+        <p>It failed in practice: everyone booked the bell time, the kitchen couldn't cook 80 orders in ten minutes, and payment still happened at the counter. Reviewing the code also found serious flaws: the browser sent its own prices (anyone could order for ₹1), stock was never checked, and anyone could listen to live order updates.</p>
+      </div>
+    </section>
+
+    <section class="case-section">
+      <h2>Four decisions</h2>
+      <ol class="decisions">
+        <li>
+          <h3>A queue that learns, instead of booked slots</h3>
+          <p>Each order gets a <b>range</b> ("ready in 8–12 min") from the cooking still ahead and how many orders the kitchen cooks at once. A dish's time is the median of how long it <i>really</i> took recently; the range width comes from how wrong past promises were. The ticket warns early if the kitchen falls behind, and managers see how often food was ready inside its range.</p>
+          <figure class="shot-small"><img src="assets/interval/accuracy.webp" alt="Manager view showing the share of orders that were ready inside the promised range" loading="lazy" width="1080" height="240" /><figcaption class="mono">Manager view, on generated demo orders</figcaption></figure>
+        </li>
+        <li>
+          <h3>Load shedding the kitchen can't lose</h3>
+          <p>Past the manager's wait limit, new orders are refused with the current wait. Snapshot-isolated transactions don't conflict on reads, so two "last" orders could both pass the check (write skew); every checkout at a canteen first writes one shared document, forcing a conflict and a retry. A test fires 12 orders at a kitchen that fits 4 and expects exactly 4.</p>
+        </li>
+        <li>
+          <h3>Paid means cooked</h3>
+          <p>Orders wait as <span class="mono">PAYING</span> and the kitchen can't see them. Only an HMAC signature from the gateway (or its signed webhook) moves an order on, so the browser can't fake "paid". The network call to the gateway happens after the database commit, never inside it. Live payment keys are refused at startup.</p>
+        </li>
+        <li>
+          <h3>Refunds exactly once</h3>
+          <p>Cancelled after paying: refunded in full. The refund is claimed first, then sent under a two-minute lease, and retried if the gateway fails. A test found a real double-refund race (a double tap during an in-flight refund); the lease fixed it.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="case-section case-kitchen">
+      <h2>The other side of the counter</h2>
+      <p class="case-cols-1">The kitchen board is always dark and high-contrast for a bright, busy room: due times, lateness, the wait students are being promised, and a code keypad. The student never shows the code to anyone but the counter.</p>
+      <figure class="tablet">
+        <video class="demo" src="assets/interval/kitchen.mp4" poster="assets/interval/kitchen-poster.webp" muted loop playsinline autoplay preload="metadata"></video>
+        <figcaption class="mono">Kitchen tablet · the same order, live over WebSockets</figcaption>
+      </figure>
+    </section>
+
+    <section class="case-section">
+      <h2>How I know it works</h2>
+      <ul class="proof">
+        <li><b class="num">320</b><span>server tests against a real MongoDB replica set, including races and attacks</span></li>
+        <li><b class="num">43/43</b><span>protections broken on purpose by a mutation script; a test fails every time</span></li>
+        <li><b class="num">10</b><span>browser journeys: two devices, live updates, a lost network reply, accessibility checks in light and dark</span></li>
+        <li><b class="num">0</b><span>requests to other companies; the CI pipeline checks the Docker image refuses unsafe settings</span></li>
+      </ul>
+    </section>
+
+    <section class="case-section">
+      <h2>The product</h2>
+      <img class="shot" src="assets/interval/landing.webp" alt="Interval's landing page: 'Skip the canteen queue', with the real token and a kitchen ticket" loading="lazy" width="1440" height="900" />
+    </section>
+
+    <section class="case-section">
+      <h2>What's next</h2>
+      <ul class="next">
+        <li>Deploy: one Docker image on a container host with MongoDB Atlas.</li>
+        <li>A small scheduler for tidy-up work that now runs when someone looks.</li>
+        <li>Gateway-side idempotency keys on refunds; Redis for rate limits to run several instances.</li>
+        <li>Push notifications when food is ready, even with the app closed.</li>
+      </ul>
+      <p class="case-links"><a class="btn btn-ghost" href="index.html#work">← Back to all projects</a></p>
+    </section>
+  </main>
+</body>
+</html>
