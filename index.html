@@ -37,6 +37,7 @@
   <script defer src="script.js"></script>
   <script defer src="glass.js"></script>
   <script defer src="cmdk.js"></script>
+  <script defer src="case.js"></script>
 </head>
 <body>
   <!-- Ambient layers -->
@@ -237,7 +238,7 @@
                 <div><h4 class="mono">What it does</h4><p>Faculty and coordinators book halls; when a booking clashes or is cancelled, the reallocation engine moves it to a suitable free room. Admins get usage reports and forecasts, and every change is recorded in an audit log.</p></div>
                 <div><h4 class="mono">What I built</h4><ul class="work-built"><li>Role-based access middleware for admin, coordinator and faculty roles</li><li>Booking core and the reallocation engine</li><li>Forecasting reports and audit logs</li><li>Docker Compose setup, GitHub Actions CI and automated tests</li><li>Operations layer: health check, token-protected Prometheus metrics, a Docker health check, and calendar (.ics) export of approved bookings</li><li>Approve or reject requests straight from the admin dashboard; public access requests are capped and rate-limited, closing a hole that let anyone create an active account</li></ul></div>
               </div>
-              <figure class="work-shot"><img src="assets/projects/crm-admin.webp" alt="Admin dashboard with booking counts and pending requests that can be approved or rejected in place" loading="lazy" width="1080" height="540" /><figcaption class="mono">Admin dashboard, demo data</figcaption></figure>
+              <figure class="work-shot"><video class="demo" src="assets/projects/crm-admin.mp4" poster="assets/projects/crm-admin-poster.webp" width="960" height="570" muted loop playsinline autoplay preload="metadata" aria-label="Admin approves one hall request and rejects another with a reason, from the dashboard"></video><figcaption class="mono">Admin dashboard, approving and rejecting · demo data</figcaption></figure>
               <div class="project-tags"><span>Node.js</span><span>Express</span><span>React</span><span>MongoDB</span><span>Docker</span><span>GitHub Actions</span></div>
               <div class="work-foot"><span class="work-links"><a href="https://github.com/Radha-Krishna-19/campus-resource-management" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
             </div>
@@ -256,7 +257,7 @@
                 <div><h4 class="mono">What it does</h4><p>Every rule is implemented by hand: legal move generation including castling, en passant and promotion, plus draws by repetition and the 50-move rule. The engine searches with minimax and alpha-beta pruning, and you can play against it in the browser (FastAPI backend, React board) or in a pygame app.</p></div>
                 <div><h4 class="mono">What I built</h4><ul class="work-built"><li>Started from my own move generator</li><li>Board representation and legal-move filtering</li><li>Search: iterative deepening, alpha-beta with PVS, quiescence, a Zobrist-hashed transposition table, null-move pruning and late-move reductions</li><li>Move generation verified with perft counts on the start position and the five standard hard positions, plus checks that the incremental hash always matches a fresh one</li><li>A small web API around the engine (replays the moves, rejects illegal ones, one search at a time with a time cap, Prometheus metrics), with tests that also found and fixed a real bug where a timed-out search left the board half-played</li><li>pygame front end that talks to the engine over a small text protocol</li></ul></div>
               </div>
-              <figure class="work-shot"><img src="assets/projects/chess-web.webp" alt="Chess board in the browser after the engine replied Nf6, with its search depth and positions searched" loading="lazy" width="1080" height="765" /><figcaption class="mono">Web version, real engine reply</figcaption></figure>
+              <figure class="work-shot"><video class="demo" src="assets/projects/chess-web.mp4" poster="assets/projects/chess-web-poster.webp" width="960" height="660" muted loop playsinline autoplay preload="metadata" aria-label="Playing a few moves in the browser while the Python engine replies"></video><figcaption class="mono">Web version · the real engine replying</figcaption></figure>
               <div class="project-tags"><span>Python</span><span>Algorithms</span><span>FastAPI</span><span>React</span><span>pytest</span></div>
               <div class="work-foot"><span class="work-links"><a href="https://github.com/Radha-Krishna-19/Stockfish-Style-Chess-Engine" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
             </div>

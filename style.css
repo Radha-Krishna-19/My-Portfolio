@@ -1553,5 +1553,5 @@ main { position: relative; z-index: 1; }
 
 /* real screenshots in project cards: proof, not decoration */
 .work-shot { margin: 18px 0 4px; }
-.work-shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line-2); }
+.work-shot img, .work-shot video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line-2); }
 .work-shot figcaption { margin-top: 8px; font-size: 10.5px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
