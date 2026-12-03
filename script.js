@@ -353,7 +353,7 @@ function initTypedRoles() {
 }
 
 // ===============================
-// 7. MARQUEES (scroll-velocity reactive)
+// 7. MARQUEES (scroll speeds them up; direction never flips)
 // ===============================
 function initMarquees() {
   const groups = [
@@ -388,7 +388,9 @@ function initMarquees() {
       if (!w) return;
       boost *= 0.92;
       const v = (speed + Math.abs(boost) * 120) * (delta / 1000);
-      x += v * dir * (boost < -0.3 ? -1 : 1);
+      // Always one direction: scrolling (up or down) only speeds it up for a moment,
+      // so scrolling back never replays words the visitor has already read.
+      x += v * dir;
       x = ((x % w) + w) % w;
       gsap.set(tracks, { x: -x });
     });
@@ -731,14 +733,10 @@ function initTilt() {
 function initNavbar() {
   const nav = $('#navbar');
   const bar = $('#scroll-progress');
-  let lastY = window.scrollY;
-
   const onScroll = () => {
     const y = window.scrollY;
     nav.classList.toggle('scrolled', y > 30);
-    const menuOpen = $('#navMenu').classList.contains('active');
-    nav.classList.toggle('hidden', !menuOpen && y > lastY && y > 400);
-    lastY = y;
+    // The nav stays visible: on a one-page portfolio it is how people jump between sections.
     const max = document.documentElement.scrollHeight - window.innerHeight;
     if (bar) bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
   };

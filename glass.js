@@ -22,7 +22,21 @@
         if (ox > 0 || oy > 0) { var l = Math.hypot(ox, oy) || 1; nx = Math.sign(px) * ox / l; ny = Math.sign(py) * oy / l; }
         else if (qx > qy) { nx = Math.sign(px); } else { ny = Math.sign(py); }
       }
-      d[k] = 128 + nx * s * 127; d[k + 1] = 128 + ny * s * 127; d[k + 2] = 128; d[k + 3] = 255;
+      d[k] = 128 - nx * s * 127; d[k + 1] = 128 - ny * s * 127; d[k + 2] = 128; d[k + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    return c.toDataURL('image/png');
+  }
+
+  // Bottom-edge-only map for the full-width nav band: the top and sides sit on the
+  // viewport edges, so only the bottom rim should bend what is behind it.
+  function bottomMap(w, h, bezel) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d'), img = x.createImageData(w, h), d = img.data;
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      var depth = h - 1 - j, k = (j * w + i) * 4, s = 0;
+      if (depth < bezel) s = Math.pow(1 - depth / bezel, 2.2);
+      d[k] = 128; d[k + 1] = 128 - s * 127; d[k + 2] = 128; d[k + 3] = 255;
     }
     x.putImageData(img, 0, 0);
     return c.toDataURL('image/png');
@@ -33,12 +47,12 @@
   svg.style.position = 'absolute';
   var defs = document.createElementNS(NS, 'defs'); svg.appendChild(defs);
 
-  function filter(id, w, h, r, bezel, scale) {
+  function filter(id, w, h, r, bezel, scale, href) {
     var f = document.createElementNS(NS, 'filter');
     f.setAttribute('id', id); f.setAttribute('color-interpolation-filters', 'sRGB');
     f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', '1'); f.setAttribute('height', '1');
     var im = document.createElementNS(NS, 'feImage');
-    im.setAttribute('href', map(w, h, r, bezel)); im.setAttribute('preserveAspectRatio', 'none');
+    im.setAttribute('href', href || map(w, h, r, bezel)); im.setAttribute('preserveAspectRatio', 'none');
     im.setAttribute('result', 'm');
     f.appendChild(im);
     // three displacements at slightly different strength = faint colour split at the rim, like real glass
@@ -46,7 +60,7 @@
       r: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
       g: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
       b: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'
-    }, k = { r: 1.08, g: 1, b: 0.92 };
+    }, k = { r: 1.025, g: 1, b: 0.975 };
     ['r', 'g', 'b'].forEach(function (c) {
       var dm = document.createElementNS(NS, 'feDisplacementMap');
       dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'm'); dm.setAttribute('scale', scale * k[c]);
@@ -63,7 +77,7 @@
   filter('lg-pill', 240, 48, 24, 20, 46);
   filter('lg-lens', 120, 36, 18, 16, 40);
   filter('lg-card', 300, 120, 22, 30, 60);
-  filter("lg-demo", 400, 200, 60, 50, 90);
+  filter('lg-band', 64, 72, 0, 22, 30, bottomMap(64, 72, 22));
   document.body.appendChild(svg);
   document.documentElement.classList.add('glass-refract');
 })();
