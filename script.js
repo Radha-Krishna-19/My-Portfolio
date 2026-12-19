@@ -129,14 +129,16 @@ function runIntro() {
   const prepHero = () => {
     gsap.set('.hero-fade', { y: 24, opacity: 0 });
     gsap.set('.hero-meta > span', { y: 14, opacity: 0 });
-    gsap.set('.photo-inner', { clipPath: 'inset(100% 0% 0% 0%)' });
-    gsap.set('.photo-img', { scale: 1.25 });
+    gsap.set('.hero-cutout', { yPercent: 22, opacity: 0 });
+    gsap.set('.role-badge', { y: 10, opacity: 0 });
+    gsap.set('#pullThread', { y: -340 });
     gsap.set('.float-card', { y: 30, opacity: 0 });
     gsap.set('.navbar', { opacity: 0 });
   };
   const revealHero = (tl, at, k = 1) => {
-    tl.to('.photo-inner', { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.0 * k, ease: 'expo.inOut' }, at)
-      .to('.photo-img', { scale: 1, duration: 1.4 * k, ease: 'expo.out' }, at)
+    tl.to('.hero-cutout', { yPercent: 0, opacity: 1, duration: 1.2 * k, ease: 'expo.out' }, at)
+      .to('.role-badge', { y: 0, opacity: 1, duration: 0.6 * k, ease: 'expo.out' }, at + 0.55 * k)
+      .to('#pullThread', { y: 0, duration: 0.9 * k, ease: 'power3.out', onComplete: () => window.rkThreadKick && window.rkThreadKick(14) }, at + 0.7 * k)
       .to('.navbar', { opacity: 1, duration: 0.6 * k, ease: 'power2.out' }, at + 0.35 * k)
       .to('.hero-meta > span', { y: 0, opacity: 1, duration: 0.6 * k, stagger: 0.05, ease: 'expo.out' }, at + 0.3 * k)
       .to('.hero-fade', { y: 0, opacity: 1, duration: 0.8 * k, stagger: 0.06, ease: 'expo.out' }, at + 0.35 * k)
@@ -180,11 +182,19 @@ function runIntro() {
   // so RK. isn't already gone by the time the browser shows the page.
   const play = () => {
     const tl = gsap.timeline({ onComplete: () => { stage.remove(); finish(); } });
-    // 1. RK. appears (softly: fade, rise and un-blur)
-    gsap.set(name, { filter: 'blur(8px)', scale: 0.97 });
-    tl.to(name, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.6 * k, ease: 'power2.out' }, 0.05);
+    // 0. RK. is built from lime squares, like a GitHub contribution graph filling in
+    const px = pixelRK(stage, name);
+    const P = px ? 0.95 * k : 0;
+    if (px) {
+      const st = { t: 0 };
+      tl.to(st, { t: 1, duration: 0.8 * k, ease: 'none', onUpdate: () => px.draw(st.t) }, 0);
+      tl.to(px.canvas, { opacity: 0, duration: 0.3 * k, ease: 'power1.out' }, P - 0.1 * k);
+    }
+    // 1. the squares settle into the solid RK.
+    gsap.set(name, { filter: px ? 'none' : 'blur(8px)', scale: px ? 1 : 0.97, y: px ? 0 : 12 });
+    tl.to(name, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: (px ? 0.35 : 0.6) * k, ease: 'power2.out' }, P - 0.15 * k + 0.05);
     // 2. expands into RADHA KRISHNA.
-    const expandAt = 0.05 + 0.5 * k;
+    const expandAt = P + 0.05 + 0.5 * k;
     tl.to(xs, { width: (i) => widths[i], duration: 0.6 * k, ease: 'power3.inOut' }, expandAt)
       .to(w2, { marginLeft: '0.28em', duration: 0.6 * k, ease: 'power3.inOut' }, expandAt)
       .set(name, { clearProps: 'filter' });
@@ -222,6 +232,59 @@ function runIntro() {
     document.addEventListener('visibilitychange', on);
   };
   whenVisible(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(play, 350))));
+}
+
+
+// Draw RK. as a grid of squares (4 shades of the accent) that pop in left to right
+function pixelRK(stage, name) {
+  try {
+    const r = name.getBoundingClientRect();
+    if (!r.width) return null;
+    const cs = getComputedStyle(name);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pad = 20, W = Math.ceil(r.width + pad * 2), H = Math.ceil(r.height + pad * 2);
+    const off = document.createElement('canvas'); off.width = W; off.height = H;
+    const o = off.getContext('2d');
+    o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    o.textBaseline = 'middle'; o.fillStyle = '#000'; if ('letterSpacing' in o) o.letterSpacing = cs.letterSpacing;
+    o.fillText('RK.', pad, H / 2);
+    const fs = parseFloat(cs.fontSize);
+    const cell = Math.max(6, Math.round(fs / 11)), gap = Math.max(1, Math.round(cell * 0.16));
+    const data = o.getImageData(0, 0, W, H).data;
+    const sq = [];
+    for (let y = 0; y < H; y += cell) for (let x = 0; x < W; x += cell) {
+      const i = ((y + (cell >> 1)) * W + (x + (cell >> 1))) * 4 + 3;
+      if (data[i] > 110) sq.push({ x, y, s: Math.random(), shade: Math.random() });
+    }
+    if (!sq.length) return null;
+    const minX = Math.min(...sq.map((q) => q.x)), maxX = Math.max(...sq.map((q) => q.x));
+    sq.forEach((q) => { q.at = 0.62 * ((q.x - minX) / (maxX - minX || 1)) + 0.25 * q.s; });
+    const c = document.createElement('canvas');
+    c.className = 'intro-px'; c.width = W * dpr; c.height = H * dpr;
+    c.style.width = W + 'px'; c.style.height = H + 'px';
+    c.style.left = (r.left - pad) + 'px'; c.style.top = (r.top - pad - 12) + 'px';
+    stage.appendChild(c);
+    const g = c.getContext('2d'); g.scale(dpr, dpr);
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c6ef4e';
+    const alphas = [0.32, 0.55, 0.8, 1];
+    return {
+      canvas: c,
+      draw(t) {
+        g.clearRect(0, 0, W, H);
+        g.fillStyle = acc;
+        sq.forEach((q) => {
+          const k = Math.min(1, Math.max(0, (t - q.at) / 0.12));
+          if (!k) return;
+          // late in the build every square brightens to full, so it reads as solid letters
+          const settle = Math.max(0, (t - 0.82) / 0.18);
+          g.globalAlpha = alphas[Math.floor(q.shade * 4)] + (1 - alphas[Math.floor(q.shade * 4)]) * settle;
+          const s = (cell - gap) * (0.4 + 0.6 * k), off2 = ((cell - gap) - s) / 2;
+          g.fillRect(q.x + off2, q.y + off2, s, s);
+        });
+        g.globalAlpha = 1;
+      }
+    };
+  } catch (e) { return null; }
 }
 
 // A soft light follows the cursor across the hero
@@ -312,7 +375,6 @@ function initHeroScroll() {
   gsap.to('.hero-line-1', { xPercent: -6, ease: 'none', scrollTrigger: st });
   gsap.to('.hero-line-2', { xPercent: 6, ease: 'none', scrollTrigger: st });
   gsap.to('.hero-left', { opacity: 0, y: -40, ease: 'none', scrollTrigger: { ...st, end: '80% top' } });
-  gsap.to('.hero-right', { y: -60, ease: 'none', scrollTrigger: st });
   return;
 
   const card = $('#photoCard');
@@ -437,10 +499,9 @@ function initReveals() {
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 90%',
     onEnter: (batch) => batch.forEach((el, i) => {
-      const side = (i % 2 ? 1 : -1) * 28;
-      gsap.fromTo(el, { x: side, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: 'sine.out', delay: i * 0.07, overwrite: 'auto' });
-      gsap.fromTo(el, { y: 56, rotate: side / 14 }, { y: 0, rotate: 0, duration: 0.9, ease: 'expo.out', delay: i * 0.07 });
+      gsap.fromTo(el, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', delay: i * 0.06, overwrite: 'auto' });
     }),
+    once: true,
   });
   gsap.set('[data-reveal]', { opacity: 0 });
 }
@@ -951,6 +1012,135 @@ function initHighlights() {
 }
 
 
+
+// ===============================
+// v40 — ROLE BADGE: decodes from scrambled letters into each role
+// ===============================
+function initRoleBadge() {
+  const el = $('#roleText');
+  if (!el) return;
+  const roles = (el.dataset.roles || el.textContent).split('|');
+  if (REDUCED || roles.length < 2) return;
+  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+=<>';
+  let i = 0;
+  const decode = (word, done) => {
+    let p = 0;
+    const tick = () => {
+      el.textContent = word.split('').map((c, j) => (j < p || c === ' ') ? c : glyphs[(j * 7 + p * 13 + i) % glyphs.length]).join('');
+      if (p++ <= word.length) setTimeout(tick, 38); else done();
+    };
+    tick();
+  };
+  const next = () => { i = (i + 1) % roles.length; decode(roles[i], () => setTimeout(next, 2600)); };
+  setTimeout(next, 4200);
+}
+
+// ===============================
+// v40 — PULL THREAD: a real rope (verlet), drag it down and let go to switch theme
+// ===============================
+function initPullThread() {
+  const wrap = $('#pullThread'), path = $('#pullRope'), path2 = $('#pullRope2'), knob = $('#pullKnob'), anchorBtn = $('#themeToggle');
+  if (!wrap || !path || !knob || !anchorBtn) return;
+  const root = document.documentElement;
+  const N = 27, SEG = 5, AX = 60;                  // cord: 27 short links (135px) so it bends like thread, not a chain
+  const pts = Array.from({ length: N + 1 }, (_, i) => ({ x: AX, y: i * SEG, px: AX, py: i * SEG }));
+  const end = pts[N];
+  let dragging = false, armed = false, moved = false, running = false, raf = 0;
+
+  const place = () => {                              // hang the thread where the old theme button sits
+    const r = anchorBtn.getBoundingClientRect();
+    wrap.style.left = (r.left + r.width / 2 - AX) + 'px';
+  };
+  place(); addEventListener('resize', place);
+
+  const label = () => knob.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Pull to switch to dark mode' : 'Pull to switch to light mode');
+  label(); new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  const draw = () => {
+    let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;   // smooth curve through the links
+    for (let i = 1; i < N; i++) { const a = pts[i], b = pts[i + 1]; d += ` Q${a.x.toFixed(1)} ${a.y.toFixed(1)} ${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`; }
+    d += ` L${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+    path.setAttribute('d', d); if (path2) path2.setAttribute('d', d);
+    knob.style.transform = `translate(${end.x}px, ${end.y}px) rotate(${Math.atan2(end.x - pts[N - 4].x, end.y - pts[N - 4].y) * -57.3}deg)`;
+  };
+  const step = () => {
+    let motion = 0;
+    for (let i = 1; i <= N; i++) {
+      const q = pts[i];
+      if (i === N && dragging) continue;
+      const vx = (q.x - q.px) * 0.982, vy = (q.y - q.py) * 0.982;
+      q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + (i === N ? 1.1 : 0.6);   // the knob is the heavy end
+      motion += Math.abs(vx) + Math.abs(vy);
+    }
+    for (let k = 0; k < 60; k++) {
+      pts[0].x = AX; pts[0].y = 0;
+      for (let i = 0; i < N; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+        const rest = dragging ? Math.min(d, SEG * 1.12) : SEG;          // the cord stretches a little when pulled
+        const f = (d - rest) / d;
+        const wa = i === 0 ? 0 : 0.5, wb = (i + 1 === N && dragging) ? 0 : (i === 0 ? 1 : 0.5);
+        a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
+      }
+    }
+    draw();
+    if (motion > 0.03 || dragging) raf = requestAnimationFrame(step); else running = false;
+  };
+  const kick = (vy = 0, vx = 0) => {
+    if (REDUCED) { draw(); return; }
+    end.py = end.y - vy; end.px = end.x - vx;
+    if (!running) { running = true; raf = requestAnimationFrame(step); }
+  };
+  window.rkThreadKick = (vx) => kick(0, vx);
+
+  const toggle = () => {
+    const r = knob.getBoundingClientRect();
+    anchorBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+  };
+  const local = (e) => { const r = wrap.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  knob.addEventListener('pointerdown', (e) => {
+    dragging = true; armed = false; moved = false; knob.setPointerCapture(e.pointerId);
+    if (!running) { running = true; raf = requestAnimationFrame(step); }
+  });
+  knob.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const p = local(e);
+    end.x = Math.max(AX - 70, Math.min(AX + 70, p.x)); end.y = Math.max(0, Math.min(300, p.y - 8));
+    end.px = end.x; end.py = end.y; moved = true;
+    if (!armed && end.y > N * SEG + 26) { armed = true; toggle(); }   // click: the light switches the moment the cord catches
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false;
+    // let go: pull the links back to their rest length first and drop the stored speed,
+    // so the cord swings back down naturally instead of whipping up off the screen
+    for (let k = 0; k < 120; k++) {
+      pts[0].x = AX; pts[0].y = 0;
+      for (let i = 0; i < N; i++) {
+        const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+        const f = (d - SEG) / d, wa = i === 0 ? 0 : 0.5, wb = i === 0 ? 1 : 0.5;
+        a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
+      }
+    }
+    { // straighten the cord along the line to the knob so no slack bunches up into a knot
+      const dx = end.x - AX, dy = end.y, len = Math.hypot(dx, dy) || 1, L = N * SEG, s = Math.min(1, L / len);
+      const ex = AX + dx * s, ey = dy * s;
+      pts.forEach((q, i) => { const t = i / N; q.x = AX + (ex - AX) * t; q.y = ey * t; });
+    }
+    pts.forEach((q) => { q.px = q.x; q.py = q.y; });
+    kick(0, Math.max(-9, Math.min(9, (end.x - AX) * 0.12)));
+  };
+  knob.addEventListener('pointerup', release);
+  knob.addEventListener('pointercancel', release);
+  knob.addEventListener('click', (e) => {          // tap or keyboard: a short tug, then switch
+    if (moved) { moved = false; return; }
+    e.preventDefault();
+    kick(14);
+    setTimeout(toggle, REDUCED ? 0 : 110);
+  });
+  draw();
+}
+
 // ===============================
 // THEME — dark / light, switched with an ink splash that spreads from the button
 // ===============================
@@ -970,6 +1160,12 @@ function initTheme() {
     label();
   };
   label();
+  // the pull cord flips the theme like a real light switch: instantly, no transition
+  window.rkThemeInstant = () => {
+    root.classList.add('theme-snap');
+    apply(root.dataset.theme !== 'light');
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-snap')));
+  };
   // Ink transition = 36 screen-sized frames played like a flipbook. (One giant sprite sheet
   // got drawn in tiles on phones and showed straight-edged blocks.) Frames are fetched and
   // decoded quietly after load so the first click is instant.
@@ -1085,24 +1281,26 @@ function init() {
   initLenis();
   initAnchors();
   initNavbar();
-  initMobileMenu();
-  initTypedRoles();
-  initSkillBars();
-  initMarquees();
-  initStatement();
-  initTitles();
+  // initMobileMenu(); — section removed in v5
+  // initTypedRoles(); — section removed in v5
+  // initSkillBars(); — section removed in v5
+  // initMarquees(); — section removed in v5
+  // initStatement(); — section removed in v5
+  // initTitles(); — section removed in v5
   initReveals();
-  initCounters();
-  initOdometers();
-  initHighlights();
-  initWork();
-  initTimeline();
-  initFooter();
+  // initCounters(); — section removed in v5
+  // initOdometers(); — section removed in v5
+  // initHighlights(); — section removed in v5
+  // initWork(); — section removed in v5
+  // initTimeline(); — section removed in v5
+  // initFooter(); — section removed in v5
   initMagnetic();
-  initProjectFilter();
+  // initProjectFilter(); — section removed in v5
   initTheme();
+  initPullThread();
+  initRoleBadge();
   initPageLight();
-  initContactForm();
+  // initContactForm(); — section removed in v5
 
   const start = () => runIntro();
   if (document.fonts && document.fonts.ready) {

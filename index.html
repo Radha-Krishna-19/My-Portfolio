@@ -22,22 +22,18 @@
   <!-- Fonts & icons -->
   <link rel="preload" href="vendor/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/devicon@2.15.1/devicon.min.css" integrity="sha384-mTX5j/NIzlehkuOql3BYfNpkDrnvRHS5S7V3ctncUhJjtlL1+85q8lCKi8A5sUb+" crossorigin="anonymous">
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="case.css" />
+  <link rel="stylesheet" href="v5.css" />
 
   <!-- Animation engine (vendored, no CDN dependency) -->
   <script defer src="vendor/gsap.min.js"></script>
   <script defer src="vendor/ScrollTrigger.min.js"></script>
   <script defer src="vendor/lenis.min.js"></script>
 
-  <!-- EmailJS SDK -->
-  <script defer src="vendor/emailjs.min.js"></script>
 
   <script defer src="script.js"></script>
   <script defer src="glass.js"></script>
-  <script defer src="cmdk.js"></script>
-  <script defer src="case.js"></script>
+  <script defer src="v5.js"></script>
 </head>
 <body>
   <!-- Ambient layers -->
@@ -59,7 +55,6 @@
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="nav-right">
-      <button class="cmdk-hint" type="button" data-cmdk aria-label="Open command menu (Control K)"><span class="mono">Ctrl K</span></button>
       <button class="theme-toggle" id="themeToggle" aria-label="Switch to light mode">
         <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
@@ -71,6 +66,10 @@
 
   <main>
     <!-- ============ HERO ============ -->
+    <div class="pull-thread" id="pullThread">
+      <svg class="pull-rope" aria-hidden="true"><path id="pullRope" /><path id="pullRope2" /></svg>
+      <button class="pull-knob" id="pullKnob" type="button" aria-label="Switch to light mode"><span></span></button>
+    </div>
     <section id="home" class="hero">
       <div class="hero-meta">
         <span class="mono">Portfolio ©2026</span>
@@ -85,12 +84,8 @@
             <span class="hero-line hero-line-1"><span data-split>Radha</span><i class="wipe" aria-hidden="true"></i></span>
             <span class="hero-line hero-line-2"><span data-split>Krishna</span><span class="hero-dot">.</span><i class="wipe" aria-hidden="true"></i></span>
           </h1>
-          <p class="hero-role hero-fade">Software Engineer <span class="role-sep">/</span> Full-stack <span class="role-sep">/</span> <span class="muted">B.Tech CSE '27</span></p>
-          <p class="hero-tagline hero-fade">I build full-stack web apps that are clear, tested and <em>dependable</em>.</p>
-          <p class="hero-subtitle hero-fade">
-            Final-year CSE student at Amrita Vishwa Vidyapeetham, Coimbatore. I build web apps end to end:
-            React on the front, Python and Node.js behind it, with Docker and CI.
-          </p>
+          <p class="hero-iam hero-fade">I am a <span class="role-badge"><span class="role-dot" aria-hidden="true"></span><span class="role-text" id="roleText" data-roles="Full-Stack Developer|Backend Engineer|Problem Solver">Full-Stack Developer</span></span></p>
+          <p class="hero-subtitle hero-fade">Final-year CSE at Amrita Vishwa Vidyapeetham, Coimbatore.</p>
           <div class="hero-buttons hero-fade">
             <a href="#work" class="btn btn-primary magnetic" data-cursor="link"><span class="roll" data-text="View Projects"><span>View Projects</span></span><span class="btn-arrow">→</span></a>
             <a href="RESUME.pdf" download="P.M._Radha_Krishna_Resume.pdf" class="btn btn-ghost magnetic" data-cursor="link"><span class="roll" data-text="Download Resume"><span>Download Resume</span></span><span class="btn-arrow">↓</span></a>
@@ -108,13 +103,8 @@
           </div>
         </div>
 
-        <div class="hero-right">
-          <div class="photo-card" id="photoCard">
-            <div class="photo-inner">
-              <img src="profile.jpeg" alt="P.M. Radha Krishna" class="photo-img" />
-              <div class="photo-shine"></div>
-            </div>
-          </div>
+        <div class="hero-right" aria-hidden="false">
+          <img src="assets/me-cutout.webp" alt="P.M. Radha Krishna" class="hero-cutout" width="904" height="993" fetchpriority="high" />
         </div>
       </div>
 
@@ -123,363 +113,80 @@
       </a>
     </section>
 
-    <!-- ============ MARQUEE ============ -->
-    <div class="marquee-band" aria-hidden="true">
-      <div class="marquee marquee-a"><div class="marquee-track">
-        <span>Python</span><i>/</i><span>FastAPI</span><i>/</i><span>Node.js</span><i>/</i><span>React</span><i>/</i><span>MongoDB</span><i>/</i><span>MySQL</span><i>/</i><span>Docker</span><i>/</i><span>Linux</span><i>/</i><span>Git</span><i>/</i><span>REST APIs</span><i>/</i><span>CI/CD</span><i>/</i>
-      </div></div>
-    </div>
-
     <!-- ============ ABOUT ============ -->
-    <section id="about" class="section">
-      <div class="section-head">
-        <span class="section-kicker mono">Get to know me</span>
-      </div>
-
-      <p class="statement" id="statement">
-        I like building software that <em>holds up</em>: simple to read, tested, and safe to run.
-      </p>
-
-      <div class="about-grid">
-        <div class="about-text" data-reveal>
-          <p>
-            I'm a final-year CSE student at <strong>Amrita Vishwa Vidyapeetham, Coimbatore</strong>.
-            Most of my projects are full-stack web apps: a campus hall-booking platform I rebuilt in my own repo with
-            <span class="hl">role-based access control</span>, Docker and CI, and a canteen ordering platform
-            with role-based portals and live order tracking.
-          </p>
-          <p>
-            As a DevOps research intern I set up dev containers, GitHub Actions CI and
-            GPG file encryption for the team. Right now I'm getting sharper at the fundamentals:
-            <span class="hl">data structures and algorithms</span> in Python, and better-tested code.
-          </p>
-          <p class="aside mono">Off-screen — chess · drawing · guitar · NSS volunteering</p>
-        </div>
-
-        <div class="about-side">
-          <div class="edu-card" data-reveal>
-            <div class="edu-icon mono">EDU</div>
-            <div>
-              <h4>B.Tech, Computer Science &amp; Engineering</h4>
-              <p>Amrita Vishwa Vidyapeetham, Coimbatore</p>
-              <p class="edu-meta mono">2023 – 2027 (Expected) · CGPA 7.08</p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <section id="about" class="v5-about">
+      <p class="v5-statement" data-reveal>I build backend systems that hold up in real use, and I test them until I can trust them.</p>
+      <ul class="v5-facts" data-reveal>
+        <li><span>Backend</span><b>FastAPI · MongoDB · Docker</b></li>
+        <li><span>Sybergate Solutions</span><b>7-member Scrum team</b></li>
+        <li><span>B.Tech CSE</span><b>Amrita Vishwa Vidyapeetham, 2027</b></li>
+      </ul>
     </section>
 
     <!-- ============ EXPERIENCE ============ -->
-    <section id="experience" class="section experience">
-      <div class="section-head">
-        <span class="section-kicker mono">Where I've worked</span>
-        <h2 class="section-title" data-split-title>Experience</h2>
-      </div>
-
-      <article class="xp" data-reveal>
-        <div class="xp-side">
-          <span class="mono xp-date">Aug 2025 – Feb 2026</span>
-          <span class="exp-badge mono">Internship</span>
+    <section id="experience" class="v5-sec">
+      <h2 class="v5-h2" data-reveal>Experience</h2>
+      <article class="v5-xp" data-reveal>
+        <div class="v5-xp-head">
+          <h3>Sybergate Solutions</h3>
+          <p>Project Team Member</p>
+          <p class="v5-dim">Aug 2025 – Feb 2026</p>
         </div>
-        <div class="xp-main">
-          <h3>Research Intern <span class="xp-at">· Sybergate Solutions</span></h3>
-          <p class="xp-project">Predictive Maintenance (PdM) project — chlor-alkali electrolyzers</p>
-          <ul class="xp-points">
-            <li>Set up the team's Docker dev containers so everyone worked in the same environment, and co-presented a session on dev containers and Dockerfiles.</li>
-            <li>Built the GitHub Actions CI pipeline running pytest, and added ruff and mypy to the project tooling.</li>
-            <li>Added GPG encryption for sharing project files within the team.</li>
-            <li>Worked on the physics-simulation groundwork: gmsh meshes, FEniCS channel-flow simulation, and converting the governing PDEs from strong to weak form with a teammate.</li>
-            <li>Worked in one-week sprints with daily stand-ups and end-of-week reviews.</li>
+        <div class="v5-xp-body">
+          <p class="v5-xp-proj">Predictive maintenance for an industrial chlor-alkali electrolyser.</p>
+          <ul>
+            <li>Set up the team's Docker dev containers, so all seven of us worked in the same environment.</li>
+            <li>Built the GitHub Actions CI that runs pytest on every push, and added ruff and mypy.</li>
+            <li>Worked in one-week Scrum sprints in Jira, and laid the physics-simulation groundwork in FEniCS.</li>
           </ul>
-          <div class="project-tags"><span>Docker</span><span>GitHub Actions</span><span>pytest</span><span>GPG</span><span>FEniCS</span><span>gmsh</span><span>Python</span></div>
+          <div class="v5-logos" data-logos="docker githubactions python pytest"></div>
         </div>
       </article>
     </section>
 
-    <!-- ============ WORK (horizontal) ============ -->
-    <section id="work" class="work">
-      <div class="work-pin">
-        <div class="work-head">
-          <span class="section-kicker mono" data-scramble>Things I've built</span>
-          <h2 class="section-title big" data-split-title>Projects</h2>
-          <div class="work-progress"><span id="workProgress"></span></div>
-        </div>
-
-        <div class="work-track" id="workTrack">
-          <article class="work-card big">
-            <div class="work-visual">
-              <span class="work-num">01</span>
-              <span class="work-chip mono">Full-stack</span>
-              <ul class="work-spec"><li><span class="mono">Stack</span><span>React · FastAPI · MongoDB</span></li><li><span class="mono">Queue</span><span>Live ready time · overload guard</span></li><li><span class="mono">Money</span><span>Signed payments · refunds once</span></li><li><span class="mono">Tests</span><span>381 server tests · 43/43 mutations</span></li></ul>
-            </div>
-            <div class="work-body">
-              <span class="project-status mono">In progress</span>
-              <h3 class="work-title vt-interval">Interval</h3>
-              <p class="work-summary">Order and pay for canteen food from your phone, see the real queue and an honest ready time, and collect with a code instead of standing in line. Built for any organisation&#39;s canteens; first set up for my college.</p>
-              <div class="work-cols">
-                <div><h4 class="mono">How it started</h4><p>It began as Campus Bites, a team-of-3 canteen app. Reviewing it later, I found serious flaws: the browser sent its own prices (anyone could order for ₹1), stock was never checked, anyone could join live-order updates, and a missing secret fell back to a default anyone could guess. Its booked pickup slots also failed in practice: everyone booked the bell time and the kitchen couldn&#39;t keep up.</p></div>
-                <div><h4 class="mono">What changed in the rebuild</h4><ul class="work-built"><li>Prices come only from the server</li><li>Stock is taken in one atomic database step, so the last dosa sells once even under simultaneous orders</li><li>httpOnly-cookie login; staff roles limited to their own canteen</li><li>Booked pickup slots replaced by a live kitchen queue with an honest ready time; past the manager&#39;s wait limit, new orders are refused, and the check can&#39;t be raced</li><li>Only a signed gateway confirmation or webhook moves an order to the kitchen; refunds are sent exactly once, with retries</li><li>Run like a service: authenticator-app two-step sign-in, Prometheus metrics with alert rules and a Grafana dashboard, JSON logs, a SQL reporting database and checksummed, restore-tested backups</li><li>381 server tests on a real database, 10 browser journeys, and 43 protections broken on purpose that a test must catch</li></ul></div>
-              </div>
-              <figure class="work-shot"><video class="demo" src="assets/interval/kitchen.mp4" poster="assets/interval/kitchen-poster.webp" width="1200" height="750" muted loop playsinline autoplay preload="metadata" aria-label="Kitchen tablet: a new order arrives live and moves through the stages"></video><figcaption class="mono">Kitchen tablet · real app, recorded · orders arrive live over WebSockets</figcaption></figure>
-              <div class="project-tags"><span>Python</span><span>FastAPI</span><span>MongoDB</span><span>React</span><span>Socket.IO</span><span>Docker</span><span>GitHub Actions</span></div>
-              <div class="work-foot"><span class="work-links"><a href="interval.html" class="work-link">Case study and demo <span>→</span></a><a href="https://github.com/Radha-Krishna-19/interval" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
-            </div>
-          </article>
-          <article class="work-card big">
-            <div class="work-visual">
-              <span class="work-num">02</span>
-              <span class="work-chip mono">Full-stack</span>
-              <ul class="work-spec"><li><span class="mono">Stack</span><span>React · Node/Express · MongoDB</span></li><li><span class="mono">Access</span><span>Role-based access control</span></li><li><span class="mono">Core</span><span>Bookings + reallocation engine</span></li><li><span class="mono">Ops</span><span>Docker · CI · health + metrics</span></li></ul>
-            </div>
-            <div class="work-body">
-              <span class="project-status mono">Shipped</span>
-              <h3 class="work-title">Campus Resource Manager</h3>
-              <p class="work-summary">Hall booking and reallocation platform for campus, rebuilt in my own repo after starting as a team project.</p>
-              <div class="work-cols">
-                <div><h4 class="mono">What it does</h4><p>Faculty and coordinators book halls; when a booking clashes or is cancelled, the reallocation engine moves it to a suitable free room. Admins get usage reports and forecasts, and every change is recorded in an audit log.</p></div>
-                <div><h4 class="mono">What I built</h4><ul class="work-built"><li>Role-based access middleware for admin, coordinator and faculty roles</li><li>Booking core and the reallocation engine</li><li>Forecasting reports and audit logs</li><li>Docker Compose setup, GitHub Actions CI and automated tests</li><li>Operations layer: health check, token-protected Prometheus metrics, a Docker health check, and calendar (.ics) export of approved bookings</li><li>Approve or reject requests straight from the admin dashboard; public access requests are capped and rate-limited, closing a hole that let anyone create an active account</li></ul></div>
-              </div>
-              <figure class="work-shot"><video class="demo" src="assets/projects/crm-admin.mp4" poster="assets/projects/crm-admin-poster.webp" width="960" height="570" muted loop playsinline autoplay preload="metadata" aria-label="Admin approves one hall request and rejects another with a reason, from the dashboard"></video><figcaption class="mono">Admin dashboard, approving and rejecting · demo data</figcaption></figure>
-              <div class="project-tags"><span>Node.js</span><span>Express</span><span>React</span><span>MongoDB</span><span>Docker</span><span>GitHub Actions</span></div>
-              <div class="work-foot"><span class="work-links"><a href="https://github.com/Radha-Krishna-19/campus-resource-management" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
-            </div>
-          </article>
-          <article class="work-card big">
-            <div class="work-visual">
-              <span class="work-num">03</span>
-              <span class="work-chip mono">Software · Algorithms</span>
-              <ul class="work-spec"><li><span class="mono">Rules</span><span>Fully legal moves · castling · en passant</span></li><li><span class="mono">Search</span><span>Alpha-beta · iterative deepening · transposition table</span></li><li><span class="mono">Web</span><span>FastAPI API · React board · Docker</span></li><li><span class="mono">Tests</span><span>Perft on 6 standard positions · 96 tests</span></li></ul>
-            </div>
-            <div class="work-body">
-              <span class="project-status mono">In progress</span>
-              <h3 class="work-title">Chess Engine</h3>
-              <p class="work-summary">A chess engine in Python with no chess libraries.</p>
-              <div class="work-cols">
-                <div><h4 class="mono">What it does</h4><p>Every rule is implemented by hand: legal move generation including castling, en passant and promotion, plus draws by repetition and the 50-move rule. The engine searches with minimax and alpha-beta pruning, and you can play against it in the browser (FastAPI backend, React board) or in a pygame app.</p></div>
-                <div><h4 class="mono">What I built</h4><ul class="work-built"><li>Started from my own move generator</li><li>Board representation and legal-move filtering</li><li>Search: iterative deepening, alpha-beta with PVS, quiescence, a Zobrist-hashed transposition table, null-move pruning and late-move reductions</li><li>Move generation verified with perft counts on the start position and the five standard hard positions, plus checks that the incremental hash always matches a fresh one</li><li>A small web API around the engine (replays the moves, rejects illegal ones, one search at a time with a time cap, Prometheus metrics), with tests that also found and fixed a real bug where a timed-out search left the board half-played</li><li>pygame front end that talks to the engine over a small text protocol</li></ul></div>
-              </div>
-              <figure class="work-shot"><video class="demo" src="assets/projects/chess-web.mp4" poster="assets/projects/chess-web-poster.webp" width="960" height="660" muted loop playsinline autoplay preload="metadata" aria-label="Playing a few moves in the browser while the Python engine replies"></video><figcaption class="mono">Web version · the real engine replying</figcaption></figure>
-              <div class="project-tags"><span>Python</span><span>Algorithms</span><span>FastAPI</span><span>React</span><span>pytest</span></div>
-              <div class="work-foot"><span class="work-links"><a href="https://github.com/Radha-Krishna-19/Stockfish-Style-Chess-Engine" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
-            </div>
-          </article>
-          <article class="work-card big">
-            <div class="work-visual">
-              <span class="work-num">04</span>
-              <span class="work-chip mono">Team project · ML</span>
-              <ul class="work-spec"><li><span class="mono">Input</span><span>Webcam → MediaPipe landmarks</span></li><li><span class="mono">Model</span><span>1D-CNN · 95.95% on held-out clips · 261 signs</span></li><li><span class="mono">Backend</span><span>FastAPI + WebSockets</span></li><li><span class="mono">Frontend</span><span>React</span></li></ul>
-            </div>
-            <div class="work-body">
-              <span class="project-status mono">In progress</span>
-              <h3 class="work-title">Silent Voice</h3>
-              <p class="work-summary">Indian Sign Language ↔ English translator, built as a team of 2.</p>
-              <div class="work-cols">
-                <div><h4 class="mono">What it does</h4><p>A webcam feed is turned into hand and body landmarks with MediaPipe; a 1D-CNN trained on the INCLUDE dataset (chosen over a BiLSTM after benchmarking both) classifies the signs, and recognised signs are turned into English sentences. It also works the other way, from English to sign glosses.</p></div>
-                <div><h4 class="mono">What I built</h4><ul class="work-built"><li>The sign-recognition models: BiLSTM vs 1D-CNN benchmark</li><li>The full-stack app: FastAPI backend and React frontend</li><li>Live streaming between them over WebSockets</li><li>The step that turns recognised signs into sentences</li></ul></div>
-              </div>
-              <div class="project-tags"><span>Python</span><span>PyTorch</span><span>MediaPipe</span><span>FastAPI</span><span>React</span></div>
-              <div class="work-foot"><span class="work-links"><a href="https://github.com/Radha-Krishna-19/Silent-Voice" target="_blank" rel="noopener" class="work-link">GitHub <span>↗</span></a></span></div>
-            </div>
-          </article>
-          <a class="work-card work-end" href="https://github.com/Radha-Krishna-19" target="_blank" rel="noopener">
-            <span class="mono">More on GitHub</span>
-            <span class="work-end-big">See all<br>repos <span class="accent">↗</span></span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ MORE BUILDS ============ -->
-    <section id="projects" class="section more">
-      <div class="section-head row">
-        <div>
-          <span class="section-kicker mono" data-scramble>Weekend builds &amp; experiments</span>
-          <h2 class="section-title" data-split-title>More Builds</h2>
-        </div>
-        <div class="filter-bar">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="software">Software</button>
-                    <button class="filter-btn" data-filter="embedded">Embedded</button>
-          <button class="filter-btn" data-filter="web">Web</button>
-        </div>
-      </div>
-
-      <div class="mini-grid">
-        <div class="mini-card" data-category="software" data-reveal>
-          <div class="mini-top"><span class="mono mini-num">01</span><span class="mono mini-stack">Python · CLI</span></div>
-          <h4>Attendance Manager (CLI)</h4>
-          <p>Python CLI tool that automates ID-card attendance marking for classes and events.</p>
-        </div>
-        <div class="mini-card" data-category="web" data-reveal>
-          <div class="mini-top"><span class="mono mini-num">02</span><span class="mono mini-stack">Python · Analysis</span></div>
-          <h4>Spotube Case Study</h4>
-          <p>Reverse-engineered case study on how Python functions power the Spotube music app.</p>
-        </div>
-        <div class="mini-card" data-category="embedded" data-reveal>
-          <div class="mini-top"><span class="mono mini-num">03</span><span class="mono mini-stack">TinkerCAD · Sensors</span></div>
-          <h4>Plant Monitoring System</h4>
-          <p>Sensor-driven plant health monitoring circuit prototyped and simulated in TinkerCAD.</p>
-        </div>
-        <div class="mini-card" data-category="software" data-reveal>
-          <div class="mini-top"><span class="mono mini-num">04</span><span class="mono mini-stack">Python · Ropes / Piece table</span></div>
-          <h4>Python Notepad</h4>
-          <p>A from-scratch notepad app in Python built using ropes, piece tables and stacks for efficient text editing.</p>
-        </div>
-      </div>
+    <!-- ============ WORK ============ -->
+    <section id="work" class="v5-work">
+      <h2 class="v5-h2 v5-work-h" data-reveal>Work</h2>
+      <div class="v5-stack" id="v5Stack"></div>
+      <noscript><p class="v5-sec">See the projects on <a href="https://github.com/Radha-Krishna-19">GitHub</a>.</p></noscript>
     </section>
 
     <!-- ============ SKILLS ============ -->
-    <section id="skills" class="section">
-      <div class="section-head">
-        <span class="section-kicker mono" data-scramble>What I work with</span>
-        <h2 class="section-title" data-split-title>Skills &amp; Tools</h2>
-      </div>
-
-      <div class="skills-grid">
-        <div class="skill-category" data-reveal>
-          <h3>Languages</h3>
-          <div class="skill-tags"><span><i class="devicon-python-plain"></i>Python</span><span><i class="devicon-c-plain"></i>C <em>coursework</em></span><span>SQL</span><span><i class="devicon-javascript-plain"></i>JavaScript <em>basics</em></span><span><i class="devicon-cplusplus-plain"></i>C++ <em>learning</em></span><span><i class="devicon-java-plain"></i>Java <em>coursework</em></span></div>
-        </div>
-        <div class="skill-category" data-reveal>
-          <h3>Backend &amp; Web</h3>
-          <div class="skill-tags"><span><i class="devicon-fastapi-plain"></i>FastAPI</span><span><i class="devicon-nodejs-plain"></i>Node.js / Express</span><span>REST APIs</span><span>JWT auth · RBAC</span><span>Socket.IO</span><span><i class="devicon-react-original"></i>React</span><span><i class="devicon-mongodb-plain"></i>MongoDB</span><span><i class="devicon-mysql-plain"></i>MySQL</span></div>
-        </div>
-        <div class="skill-category" data-reveal>
-          <h3>Systems &amp; Fundamentals</h3>
-          <div class="skill-tags"><span><i class="devicon-linux-plain"></i>Linux / Bash</span><span>Networking <em>coursework</em></span><span>Operating systems <em>coursework</em></span><span>DBMS</span><span>Auth &amp; access control</span><span>Cyber security <em>coursework</em></span></div>
-        </div>
-        <div class="skill-category" data-reveal>
-          <h3>Tools &amp; DevOps</h3>
-          <div class="skill-tags"><span><i class="devicon-git-plain"></i>Git</span><span><i class="devicon-githubactions-plain"></i>GitHub Actions</span><span><i class="devicon-docker-plain"></i>Docker <em>basics</em></span><span>pytest</span><span><i class="devicon-amazonwebservices-plain-wordmark"></i>AWS <em>course</em></span></div>
-          <p class="skill-foot mono">Also from coursework — machine learning, deep learning (PyTorch)</p>
-        </div>
-        <div class="skill-category skill-wide" data-reveal>
-          <h3>Monitoring &amp; Operations</h3>
-          <div class="skill-tags"><span><i class="devicon-prometheus-original"></i>Prometheus</span><span><i class="devicon-grafana-plain"></i>Grafana</span><span>Alert rules</span><span>Structured JSON logs</span><span>Health checks</span><span><i class="devicon-mysql-plain"></i>SQL reports (CTEs, window functions)</span><span>Two-step sign-in (TOTP)</span><span>Tested backup &amp; restore</span></div>
-          <p class="skill-foot mono">Built into Interval, with tests and CI</p>
-        </div>
-      </div>
+    <section id="skills" class="v5-sec">
+      <h2 class="v5-h2" data-reveal>Skills</h2>
+      <div class="v5-skills" id="v5Skills"></div>
     </section>
 
-    <!-- ============ ACHIEVEMENTS ============ -->
-    <section id="achievements" class="section">
-      <div class="section-head">
-        <span class="section-kicker mono" data-scramble>Beyond the code</span>
-        <h2 class="section-title" data-split-title>Hackathons &amp; Leadership</h2>
-      </div>
-
-      <div class="timeline" id="timeline">
-        <div class="timeline-line"><span id="timelineFill"></span></div>
-
-        <div class="timeline-item" data-reveal>
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <span class="timeline-tag mono">2024 · Hackathon</span>
-            <h4>Smart India Hackathon (SIH) 2024</h4>
-            <p>Built a sun-tracking solar panel system using MATLAB as part of a national-level hackathon team.</p>
-          </div>
-        </div>
-        <div class="timeline-item" data-reveal>
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <span class="timeline-tag mono">2024 · Challenge</span>
-            <h4>Clear Skies Challenge 2024</h4>
-            <p>Designed a pollution-minimised path finder using Dijkstra's algorithm alongside cost-effective Pavegen-style energy tiles.</p>
-          </div>
-        </div>
-        <div class="timeline-item" data-reveal>
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <span class="timeline-tag mono">Aug 2024 – Mar 2025 · Course</span>
-            <h4>AWS Cloud Engineering — Course Completion</h4>
-            <p>Completed via CIR, Amrita Vishwa Vidyapeetham — foundations of AWS cloud concepts and services.</p>
-          </div>
-        </div>
-        <div class="timeline-item" data-reveal>
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <span class="timeline-tag mono">Leadership · NSS</span>
-            <h4>NSS Lead — Swachhata Hi Seva</h4>
-            <p>Led volunteer teams for railway station and government school painting projects under the National Service Scheme.</p>
-          </div>
-        </div>
-        <div class="timeline-item" data-reveal>
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <span class="timeline-tag mono">2024 – 2025 · Campus</span>
-            <h4>Gokulashtami — Decoration Coordinator</h4>
-            <p>Team member in 2024; one of the decoration coordinators for the campus celebration in 2025.</p>
-          </div>
-        </div>
-      </div>
+    <!-- ============ ACTIVITIES ============ -->
+    <section id="achievements" class="v5-sec">
+      <h2 class="v5-h2" data-reveal>Beyond code</h2>
+      <ul class="v5-rows" data-reveal>
+        <li><b>NSS, Swachhata Hi Seva</b><span>Led volunteer teams painting a railway station and a government school</span><em>Leadership</em></li>
+        <li><b>Gokulashtami</b><span>One of the decoration coordinators for the campus celebration, 2025</span><em>Campus</em></li>
+        <li><b>Smart India Hackathon 2024</b><span>Built a sun-tracking solar panel system in MATLAB with my team</span><em>Participant</em></li>
+        <li><b>Clear Skies Challenge 2024</b><span>A pollution-minimised path finder using Dijkstra's algorithm</span><em>Participant</em></li>
+        <li><b>AWS Cloud Engineering</b><span>Course completion through CIR, Amrita Vishwa Vidyapeetham</span><em>Course</em></li>
+      </ul>
     </section>
 
     <!-- ============ CONTACT ============ -->
-    <section id="contact" class="section contact">
-
-      <div class="contact-grid">
-        <div class="contact-info" data-reveal>
-          <span class="section-kicker mono" data-scramble>Get in touch</span>
-          <h2 class="contact-title">Hiring for software roles?<br><em class="serif">Let's talk.</em></h2>
-          <p>Open to software and full-stack roles, internships and collaborations — I usually reply within a day or two.</p>
-
-          <div class="contact-lines">
-            <a class="contact-line" href="mailto:pradhakrishna594@gmail.com" data-cursor="link">
-              <small class="mono">Email</small><span>pradhakrishna594@gmail.com</span><b>↗</b>
-            </a>
-            <a class="contact-line" href="https://github.com/Radha-Krishna-19" target="_blank" rel="noopener" data-cursor="link">
-              <small class="mono">GitHub</small><span>Radha-Krishna-19</span><b>↗</b>
-            </a>
-            <a class="contact-line" href="https://linkedin.com/in/pasupuleti-radhakrishna-65386734b" target="_blank" rel="noopener" data-cursor="link">
-              <small class="mono">LinkedIn</small><span>Pasupuleti Radha Krishna</span><b>↗</b>
-            </a>
-            <div class="contact-line static">
-              <small class="mono">Location</small><span>Coimbatore, Tamil Nadu, India</span>
-            </div>
-          </div>
-        </div>
-
-        <form id="contact-form" class="contact-form" data-reveal>
-          <label class="field"><input type="text" name="title" placeholder=" " required /><span>Subject / Title *</span></label>
-          <div class="form-row">
-            <label class="field"><input type="text" name="name" placeholder=" " required /><span>Your Name *</span></label>
-            <label class="field"><input type="email" name="email" placeholder=" " required /><span>Your Email *</span></label>
-          </div>
-          <label class="field"><textarea name="message" rows="5" placeholder=" " required></textarea><span>Your Message *</span></label>
-          <button type="submit" class="btn btn-primary magnetic full" data-cursor="link"><span class="roll" data-text="Send Message"><span>Send Message</span></span><span class="btn-arrow">→</span></button>
-          <div id="successMsg" class="success-message">Message sent — I'll get back to you soon.</div>
-        </form>
+    <section id="contact" class="v5-contact">
+      <p class="v5-contact-lead" data-reveal>Hiring for a software role? Write to me.</p>
+      <div class="v5-mail" data-reveal>
+        <a href="mailto:pradhakrishna594@gmail.com" class="v5-mail-a">pradhakrishna594<wbr><span>@gmail.com</span></a>
+        <button type="button" class="v5-copy" id="v5Copy" data-copy="pradhakrishna594@gmail.com">Copy</button>
+      </div>
+      <div class="v5-contact-links" data-reveal>
+        <a href="https://www.linkedin.com/in/pasupuleti-radhakrishna-65386734b" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://github.com/Radha-Krishna-19" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="RESUME.pdf" download="P.M._Radha_Krishna_Resume.pdf">Resume ↓</a>
       </div>
     </section>
   </main>
 
-
-  <!-- Project detail panel (opens from the clicked card) -->
-  <div class="detail-scrim" id="detailScrim" hidden></div>
-  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
-    <button class="detail-close" id="detailClose" aria-label="Close project details">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <div class="detail-content" id="detailContent"></div>
-  </div>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="footer-big" aria-hidden="true">RADHA KRISHNA</div>
-    <div class="footer-inner">
-      <p class="mono">© <span id="year"></span> P.M. Radha Krishna</p>
-      <div class="footer-socials">
-        <a href="https://github.com/Radha-Krishna-19" target="_blank" rel="noopener" class="icon-btn" aria-label="GitHub">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
-        </a>
-        <a href="mailto:pradhakrishna594@gmail.com" class="icon-btn" aria-label="Email">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m4 6 8 7 8-7"/></svg>
-        </a>
-        <a href="#home" class="icon-btn back-to-top" aria-label="Back to top">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-        </a>
-      </div>
-    </div>
+  <footer class="v5-foot">
+    <nav aria-label="Sections"><a href="#about">About</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+    <p>© <span id="year"></span> P.M. Radha Krishna</p>
   </footer>
 </body>
 </html>

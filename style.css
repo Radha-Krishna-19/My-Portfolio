@@ -1555,3 +1555,117 @@ main { position: relative; z-index: 1; }
 .work-shot { margin: 18px 0 4px; }
 .work-shot img, .work-shot video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line-2); }
 .work-shot figcaption { margin-top: 8px; font-size: 10.5px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+
+/* ============ v40 — hero: cut-out portrait on the hero's bottom edge, role badge, pull thread ============ */
+.hero { overflow: hidden; padding-bottom: 0; min-height: 100vh; min-height: 100svh; }
+.hero .scroll-cue { display: none; }
+.hero-grid { grid-template-columns: minmax(0, 1fr); position: static; }
+.hero-left { position: relative; z-index: 2; max-width: min(640px, 56vw); padding-bottom: 120px; }
+.hero-right {
+  position: absolute; right: calc(var(--pad-x) - 10px); bottom: 0; z-index: 1;
+  width: min(48vw, 640px); justify-self: auto; margin: 0; pointer-events: none;
+}
+.hero-cutout { display: block; width: 100%; height: auto; max-height: calc(100svh - 110px); object-fit: contain; object-position: right bottom; margin-left: auto; }
+.hero-right::after { /* soft floor shadow so the cut at the waist reads as the page edge, not a crop */
+  content: ''; position: absolute; left: 8%; right: 8%; bottom: -18px; height: 40px;
+  background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); filter: blur(6px);
+}
+[data-theme="light"] .hero-right::after { background: radial-gradient(closest-side, rgba(0,0,0,.18), transparent); }
+@media (min-width: 901px) { .hero-title { font-size: clamp(54px, 6.3vw, 118px); } }
+
+.hero-iam { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: clamp(18px, 1.8vw, 24px); margin: 6px 0 18px; }
+.role-badge {
+  display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 14px;
+  border: 1px solid var(--line-2); border-radius: 999px;
+  font-family: var(--font-mono); font-size: clamp(16px, 1.6vw, 21px); font-weight: 500;
+  background: color-mix(in srgb, var(--bg) 70%, transparent); min-width: 15.5ch;
+}
+.role-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.hero-subtitle { margin-bottom: 30px; }
+
+/* pull thread: replaces the sun/moon button; the button stays in the nav only as an anchor */
+.theme-toggle { visibility: hidden; }
+.pull-thread { position: absolute; top: 0; left: 0; width: 120px; height: 320px; z-index: 115; pointer-events: none; }
+.pull-rope { position: absolute; inset: 0; width: 120px; height: 320px; overflow: visible; }
+.pull-rope path { fill: none; stroke: var(--text); stroke-opacity: .55; stroke-width: 1.6; stroke-linecap: round; }
+.pull-knob {
+  position: absolute; left: 0; top: 0; width: 44px; height: 54px; margin: -6px 0 0 -22px;
+  pointer-events: auto; cursor: grab; touch-action: none; display: grid; place-items: start center;
+  border: 0; background: transparent; padding: 0;
+}
+.pull-knob:active { cursor: grabbing; }
+.pull-knob span {
+  display: block; width: 14px; height: 30px; border-radius: 7px 7px 9px 9px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 75%, #fff) 0%, var(--accent) 45%, color-mix(in srgb, var(--accent) 70%, #000) 100%);
+  box-shadow: 0 6px 12px -4px rgba(0,0,0,.5);
+}
+.pull-knob:focus-visible { outline: none; }
+.pull-knob:focus-visible span { outline: 2px solid var(--text); outline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .hero-left { max-width: none; padding-bottom: 0; }
+  .hero-right { position: relative; right: auto; width: min(420px, 92vw); margin: 28px auto 0; order: 2; }
+  .hero-cutout { max-height: none; }
+  .hero-grid { display: flex; flex-direction: column; align-items: stretch; }
+  .hero-left { min-width: 0; }
+  .role-badge { min-width: 0; }
+}
+
+/* ===== v41 — no top bar, no Ctrl K, plain lime role text, nothing under the thread ===== */
+.navbar, .navbar.scrolled, .glass-refract .navbar.scrolled {
+  position: absolute !important; background: transparent !important; border-color: transparent !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important;
+}
+.nav-menu, .cmdk-hint, .hamburger, .nav-pill { display: none !important; }
+.hero-iam { gap: 10px; }
+.role-badge {
+  display: inline-block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  font-family: inherit; font-size: inherit; font-weight: 600; color: var(--accent-fg); min-width: 0;
+}
+.role-dot { display: none; }
+.hero-meta { padding-right: 64px; }
+@media (max-width: 900px) { .hero-meta { justify-content: flex-start; padding-right: 72px; } }
+.navbar { display: flex !important; justify-content: space-between !important; }
+@media (max-width: 900px) { .hero-meta > span:first-child { display: none; } }
+
+/* ===== v42 — real pull cord, aura behind the portrait, serif role line ===== */
+.pull-rope path { stroke-width: 2; stroke-opacity: .7; }
+.pull-knob { margin: 0 0 0 -22px; transform-origin: 22px 0; height: 50px; }
+.pull-knob span {
+  position: relative; width: 14px; height: 28px; margin-top: 9px; border-radius: 6px 6px 8px 8px;
+}
+.pull-knob span::before { /* metal ferrule that the cord is crimped into */
+  content: ""; position: absolute; left: 50%; top: -9px; width: 6px; height: 10px; transform: translateX(-50%);
+  border-radius: 2px; background: linear-gradient(90deg, #6d6d72, #d9d9de 45%, #8a8a90);
+}
+.hero-right::before { /* soft aura behind the head */
+  content: ""; position: absolute; z-index: -1; left: 8%; right: 0; top: -6%; height: 62%;
+  background:
+    radial-gradient(closest-side, rgba(255,255,255,.13), rgba(255,255,255,.05) 55%, transparent),
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent 75%);
+  filter: blur(8px); pointer-events: none;
+}
+[data-theme="light"] .hero-right::before {
+  background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,.4) 55%, transparent);
+}
+.hero-iam { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(26px, 2.6vw, 36px); font-weight: 400; gap: 12px; }
+.role-badge { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; }
+
+/* ===== v43 — braided cord, silhouette rim light (not a halo), no filler labels ===== */
+.pull-rope path { stroke-linejoin: round; }
+#pullRope { stroke: #bdb7a9; stroke-opacity: 1; stroke-width: 2.6; }
+#pullRope2 { stroke: #2a2824; stroke-opacity: .55; stroke-width: 2.6; stroke-dasharray: 1.6 2.4; stroke-linecap: butt; }
+[data-theme="light"] #pullRope { stroke: #6f6a60; }
+[data-theme="light"] #pullRope2 { stroke: #f4f1ea; stroke-opacity: .5; }
+.hero-right::before { display: none !important; }
+.hero-cutout { filter: drop-shadow(0 0 6px rgba(240, 238, 230, .07)) drop-shadow(0 0 28px rgba(240, 238, 230, .025)); }
+[data-theme="light"] .hero-cutout { filter: drop-shadow(0 0 18px rgba(255, 255, 255, .55)); }
+.hero-kicker { display: none !important; }
+.hero-meta > span:first-child, .hero-meta > span:last-child { display: none; }
+.hero-meta { justify-content: flex-start; }
+.theme-snap, .theme-snap *, .theme-snap *::before, .theme-snap *::after { transition: none !important; }
+/* v44 — thread, not chain: solid cord with a fine highlight, smooth curve */
+#pullRope { stroke: #a9a395; stroke-width: 2.2; }
+#pullRope2 { stroke: #f1ece0; stroke-opacity: .35; stroke-width: .7; stroke-dasharray: none; stroke-linecap: round; }
+[data-theme="light"] #pullRope { stroke: #5d584f; }
+[data-theme="light"] #pullRope2 { stroke: #ffffff; stroke-opacity: .35; }

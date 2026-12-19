@@ -1,0 +1,79 @@
+[
+  {
+    "id": "interval",
+    "name": "Interval",
+    "line": "Shorter queues, without drowning the kitchen.",
+    "status": "In progress",
+    "tint": "#ff8a3d",
+    "built": [
+      "A live kitchen queue with an honest ready time. Past the manager's wait limit, new orders are refused.",
+      "Stock is taken in one atomic database step, so the last item sells only once.",
+      "Only a signed payment-gateway confirmation moves an order to the kitchen, and refunds go out exactly once."
+    ],
+    "logos": ["python", "fastapi", "mongodb", "react", "docker", "githubactions"],
+    "media": [
+      { "src": "assets/interval/student.mp4", "poster": "assets/interval/student-poster.webp", "label": "Student app" },
+      { "src": "assets/interval/kitchen.mp4", "poster": "assets/interval/kitchen-poster.webp", "label": "Kitchen tablet" }
+    ],
+    "links": [
+      { "label": "Case study", "href": "interval.html" },
+      { "label": "GitHub", "href": "https://github.com/Radha-Krishna-19/interval" }
+    ]
+  },
+  {
+    "id": "crm",
+    "name": "Campus Resource Manager",
+    "line": "When a bigger event takes your hall, you shouldn't have to start over.",
+    "status": "Shipped",
+    "tint": "#4f8cff",
+    "built": [
+      "A reallocation engine that moves a clashing booking to a suitable free room.",
+      "Role-based access for admins, coordinators and faculty.",
+      "Docker Compose, GitHub Actions CI and automated tests."
+    ],
+    "logos": ["nodejs", "express", "react", "mongodb", "docker", "githubactions"],
+    "media": [
+      { "src": "assets/projects/crm-admin.mp4", "poster": "assets/projects/crm-admin-poster.webp", "label": "Admin dashboard · demo data" }
+    ],
+    "links": [
+      { "label": "GitHub", "href": "https://github.com/Radha-Krishna-19/campus-resource-management" }
+    ]
+  },
+  {
+    "id": "chess",
+    "name": "Chess Engine",
+    "line": "Chess is how I think. So I taught a machine to.",
+    "status": "In progress",
+    "tint": "#c9a46a",
+    "built": [
+      "Every rule written by hand, with no chess library, and checked with perft on six standard positions.",
+      "Alpha-beta search with iterative deepening and a Zobrist-hashed transposition table.",
+      "Playable in the browser: a FastAPI engine API behind a React board."
+    ],
+    "logos": ["python", "fastapi", "react", "pytest"],
+    "media": [
+      { "src": "assets/projects/chess-web.mp4", "poster": "assets/projects/chess-web-poster.webp", "label": "The engine replying in the browser" }
+    ],
+    "links": [
+      { "label": "GitHub", "href": "https://github.com/Radha-Krishna-19/Stockfish-Style-Chess-Engine" }
+    ]
+  },
+  {
+    "id": "silent-voice",
+    "name": "Silent Voice",
+    "line": "We express ourselves through action. This lets it be heard.",
+    "status": "In progress",
+    "tint": "#8b7bff",
+    "built": [
+      "A 1D-CNN on MediaPipe landmarks: 95.95% on 642 held-out clips across 261 Indian signs.",
+      "Chosen after benchmarking it against a BiLSTM on the same data.",
+      "The full-stack app: FastAPI and React, streaming live over WebSockets."
+    ],
+    "logos": ["python", "pytorch", "mediapipe", "fastapi", "react"],
+    "media": [],
+    "hand": true,
+    "links": [
+      { "label": "GitHub", "href": "https://github.com/Radha-Krishna-19/Silent-Voice" }
+    ]
+  }
+]
