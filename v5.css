@@ -174,3 +174,36 @@
 .v5-logo { width: 30px; height: 30px; }
 .v5-logo img { width: 26px; height: 26px; }
 .v5-logos { gap: 16px; }
+
+/* ===== v6 — one screen at a time: every section fills the screen and the next slides over it ===== */
+.hero-cutout { filter: none !important; }               /* the backlight is baked into the image now (cheap to draw) */
+.v5-work { display: contents; }
+#home.hero { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0 !important; }
+.v5-screen { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg);
+  display: flex; flex-direction: column; justify-content: center; box-shadow: 0 -30px 60px -20px rgba(0,0,0,.55);
+  max-width: none !important; margin: 0 !important; padding: clamp(40px, 7vh, 90px) max(var(--pad-x), calc((100vw - 1400px) / 2)) !important;
+  transform-origin: 50% 0; }
+.v5-panel { box-shadow: 0 -30px 60px -20px rgba(0,0,0,.55); }
+[data-theme="light"] .v5-screen, [data-theme="light"] .v5-panel { box-shadow: 0 -24px 50px -24px rgba(20,20,24,.25); }
+.v5-screen > .v5-shade, .v5-panel > .v5-shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 5; }
+.v5-screen .v5-h2 { font-size: clamp(40px, 6vw, 96px); margin-bottom: clamp(24px, 4vh, 48px); }
+.v5-h2, .v5-big { overflow: hidden; }
+.v5-h2 > span, .v5-big > span.l { display: inline-block; }
+.v5-title-screen { align-items: flex-start; }
+.v5-big { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -.04em; line-height: .86;
+  font-size: clamp(64px, 10.5vw, 190px); margin: 0 0 28px; }
+.v5-big span.w { color: var(--accent-fg); }
+.v5-title-screen p { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: clamp(22px, 2.4vw, 34px); margin: 0; }
+.v5-statement .w { opacity: .16; transition: none; }
+.v5-sk-row { padding-top: 16px; }
+.v5-skills { gap: clamp(16px, 3vh, 32px); }
+.v5-tile img { width: 42px; height: 42px; }
+.v5-rows li { padding: clamp(12px, 2vh, 20px) 0; }
+.v5-contact { justify-content: center; }
+.v5-foot { position: relative; z-index: 2; background: var(--bg); }
+@media (max-height: 760px) { .v5-screen .v5-h2 { font-size: clamp(36px, 5vw, 72px); } .v5-statement { font-size: clamp(30px, 4.4vw, 60px); } }
+/* the photo is sized by the screen's height, so it always reaches the bottom edge */
+@media (min-width: 901px) {
+  .hero-right { width: auto !important; height: calc(100svh - 84px); right: max(calc(var(--pad-x) - 10px), calc((100vw - 1500px) / 2)) !important; }
+  .hero-cutout { height: 100% !important; width: auto !important; max-height: none !important; max-width: 52vw; object-fit: contain; object-position: right bottom; display: block; }
+}

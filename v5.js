@@ -66,29 +66,57 @@
     }).join('');
     stack.querySelectorAll('.v5-panel').forEach((el) => el.style.setProperty('--tint', el.dataset.tint));
 
-    // play clips only while they are on screen
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      const v = e.target;
-      if (e.isIntersecting && !REDUCED) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
-    }), { threshold: 0.25 });
-    stack.querySelectorAll('video').forEach((v) => io.observe(v));
-
-    // cards laid on a pile: the panel underneath sinks back and darkens as the next one slides over it
-    if (window.gsap && window.ScrollTrigger && !REDUCED) {
-      const panels = [...stack.querySelectorAll('.v5-panel')];
-      panels.forEach((p, i) => {
-        const next = panels[i + 1];
-        if (!next) return;
-        gsap.timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
-          .to(p.querySelector('.v5-panel-in'), { scale: 0.92, ease: 'none' }, 0)
-          .to(p.querySelector('.v5-shade'), { opacity: 0.65, ease: 'none' }, 0);
-      });
-      ScrollTrigger.refresh();
-    }
+    initStack();
   };
   if (stack) fetch('data/projects.json').then((r) => r.json()).then(renderWork).catch(() => {
     stack.innerHTML = '<p class="v5-sec">Projects are on <a href="https://github.com/Radha-Krishna-19">GitHub</a>.</p>';
   });
+
+  // ---- one screen at a time: hero, each section and each project fill the screen; the next slides over the last,
+  //      which sinks back and darkens. Clips play only in the screen on top.
+  function initStack() {
+    const screens = [...document.querySelectorAll('#home, .v5-screen, .v5-panel')];
+    screens.forEach((el) => { if (!el.querySelector(':scope > .v5-shade')) { const d = document.createElement('div'); d.className = 'v5-shade'; el.appendChild(d); } });
+    const vids = (el) => [...el.querySelectorAll('video')];
+    const playOnly = (el) => screens.forEach((s) => vids(s).forEach((v) => {
+      if (s === el && !REDUCED) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+    }));
+    if (!(window.gsap && window.ScrollTrigger)) return;
+    screens.forEach((el, i) => {
+      const next = screens[i + 1];
+      if (next && !REDUCED) {
+        gsap.timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
+          .to(el, { scale: 0.94, ease: 'none' }, 0)
+          .to(el.querySelector(':scope > .v5-shade'), { opacity: 0.6, ease: 'none' }, 0);
+      }
+      ScrollTrigger.create({
+        trigger: el, start: 'top 55%', endTrigger: next || el, end: next ? 'top 55%' : 'bottom top',
+        onToggle: (st) => { if (st.isActive) playOnly(el); },
+      });
+    });
+    ScrollTrigger.refresh();
+  }
+
+  // ---- headings rise into place; the statement lights up word by word as it slides in
+  if (window.gsap && window.ScrollTrigger && !REDUCED) {
+    document.querySelectorAll('.v5-screen .v5-h2').forEach((h) => {
+      h.innerHTML = `<span>${h.innerHTML}</span>`;
+      gsap.from(h.firstChild, { yPercent: 110, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: h.closest('.v5-screen'), start: 'top 60%' } });
+    });
+    const big = $('.v5-big');
+    if (big) {
+      big.innerHTML = '<span class="l">Selected</span><br><span class="l w">work</span>';
+      gsap.from(big.querySelectorAll('.l'), { yPercent: 105, stagger: 0.12, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: big.closest('.v5-screen'), start: 'top 60%' } });
+    }
+    const st = $('.v5-statement');
+    if (st) {
+      st.innerHTML = st.textContent.trim().split(/\s+/).map((w) => `<span class="w">${esc(w)}</span>`).join(' ');
+      gsap.to(st.querySelectorAll('.w'), { opacity: 1, stagger: 0.1, ease: 'none',
+        scrollTrigger: { trigger: '#about', start: 'top 85%', end: 'top 5%', scrub: true } });
+    }
+  } else {
+    document.querySelectorAll('.v5-statement .w').forEach((w) => { w.style.opacity = 1; });
+  }
 
   // ---- GitHub activity strip
   const gh = $('#v5Gh');

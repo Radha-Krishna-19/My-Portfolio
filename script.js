@@ -132,7 +132,6 @@ function runIntro() {
     gsap.set('.hero-cutout', { yPercent: 22, opacity: 0 });
     gsap.set('.role-badge', { y: 10, opacity: 0 });
     gsap.set('#pullThread', { y: -340 });
-    gsap.set('.float-card', { y: 30, opacity: 0 });
     gsap.set('.navbar', { opacity: 0 });
   };
   const revealHero = (tl, at, k = 1) => {
@@ -142,7 +141,7 @@ function runIntro() {
       .to('.navbar', { opacity: 1, duration: 0.6 * k, ease: 'power2.out' }, at + 0.35 * k)
       .to('.hero-meta > span', { y: 0, opacity: 1, duration: 0.6 * k, stagger: 0.05, ease: 'expo.out' }, at + 0.3 * k)
       .to('.hero-fade', { y: 0, opacity: 1, duration: 0.8 * k, stagger: 0.06, ease: 'expo.out' }, at + 0.35 * k)
-      .to('.float-card', { y: 0, opacity: 1, duration: 0.8 * k, stagger: 0.1, ease: 'back.out(1.6)' }, at + 0.5 * k);
+
   };
   const finish = () => { initHeroScroll(); ScrollTrigger.refresh(); };
 
@@ -1017,22 +1016,24 @@ function initHighlights() {
 // v40 — ROLE BADGE: decodes from scrambled letters into each role
 // ===============================
 function initRoleBadge() {
+  // The role changes like a split-flap line: the old one slides up and out, the next rises in.
   const el = $('#roleText');
   if (!el) return;
   const roles = (el.dataset.roles || el.textContent).split('|');
-  if (REDUCED || roles.length < 2) return;
-  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+=<>';
+  if (REDUCED || roles.length < 2 || !el.animate) return;
   let i = 0;
-  const decode = (word, done) => {
-    let p = 0;
-    const tick = () => {
-      el.textContent = word.split('').map((c, j) => (j < p || c === ' ') ? c : glyphs[(j * 7 + p * 13 + i) % glyphs.length]).join('');
-      if (p++ <= word.length) setTimeout(tick, 38); else done();
+  const swap = () => {
+    const out = el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-70%)', opacity: 0 }],
+      { duration: 280, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+    out.onfinish = () => {
+      i = (i + 1) % roles.length;
+      el.textContent = roles[i];
+      el.animate([{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }],
+        { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' });
+      setTimeout(swap, 2800);
     };
-    tick();
   };
-  const next = () => { i = (i + 1) % roles.length; decode(roles[i], () => setTimeout(next, 2600)); };
-  setTimeout(next, 4200);
+  setTimeout(swap, 4200);
 }
 
 // ===============================
@@ -1063,28 +1064,32 @@ function initPullThread() {
     path.setAttribute('d', d); if (path2) path2.setAttribute('d', d);
     knob.style.transform = `translate(${end.x}px, ${end.y}px) rotate(${Math.atan2(end.x - pts[N - 4].x, end.y - pts[N - 4].y) * -57.3}deg)`;
   };
+  const L = N * SEG, MAXPULL = L * 1.75;              // how far the cord stretches before it stops giving
+  let settle = 0;                                      // frames of extra damping after a release
   const step = () => {
     let motion = 0;
+    const damp = settle > 0 ? 0.9 : 0.985;
+    if (settle > 0) settle--;
     for (let i = 1; i <= N; i++) {
       const q = pts[i];
       if (i === N && dragging) continue;
-      const vx = (q.x - q.px) * 0.982, vy = (q.y - q.py) * 0.982;
-      q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + (i === N ? 1.1 : 0.6);   // the knob is the heavy end
+      const vx = (q.x - q.px) * damp, vy = (q.y - q.py) * damp;
+      q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + (i === N ? 1.0 : 0.55);   // the knob is the heavy end
       motion += Math.abs(vx) + Math.abs(vy);
     }
-    for (let k = 0; k < 60; k++) {
+    const rest = dragging ? Math.max(SEG, Math.hypot(end.x - AX, end.y) / N) : SEG;   // while held the cord stretches evenly to the hand
+    for (let k = 0; k < 40; k++) {
       pts[0].x = AX; pts[0].y = 0;
       for (let i = 0; i < N; i++) {
         const a = pts[i], b = pts[i + 1];
         const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-        const rest = dragging ? Math.min(d, SEG * 1.12) : SEG;          // the cord stretches a little when pulled
         const f = (d - rest) / d;
         const wa = i === 0 ? 0 : 0.5, wb = (i + 1 === N && dragging) ? 0 : (i === 0 ? 1 : 0.5);
         a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
       }
     }
     draw();
-    if (motion > 0.03 || dragging) raf = requestAnimationFrame(step); else running = false;
+    if (motion > 0.02 || dragging || settle > 0) raf = requestAnimationFrame(step); else running = false;
   };
   const kick = (vy = 0, vx = 0) => {
     if (REDUCED) { draw(); return; }
@@ -1105,30 +1110,22 @@ function initPullThread() {
   knob.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     const p = local(e);
-    end.x = Math.max(AX - 70, Math.min(AX + 70, p.x)); end.y = Math.max(0, Math.min(300, p.y - 8));
-    end.px = end.x; end.py = end.y; moved = true;
-    if (!armed && end.y > N * SEG + 26) { armed = true; toggle(); }   // click: the light switches the moment the cord catches
+    let x = p.x - AX, y = Math.max(8, p.y - 8);
+    const d = Math.hypot(x, y);
+    if (d > L) {                                       // past the cord's length it gives, then firmly less (rubber band)
+      const over = d - L, give = (MAXPULL - L) * (1 - Math.exp(-over / (MAXPULL - L)));
+      const k = (L + give) / d; x *= k; y *= k;
+    }
+    end.x = AX + x; end.y = y; end.px = end.x; end.py = end.y; moved = true;
+    if (!armed && Math.hypot(x, y) > L * 1.1) { armed = true; toggle(); }   // click: the light switches the moment the cord catches
   });
   const release = () => {
     if (!dragging) return;
     dragging = false;
-    // let go: pull the links back to their rest length first and drop the stored speed,
-    // so the cord swings back down naturally instead of whipping up off the screen
-    for (let k = 0; k < 120; k++) {
-      pts[0].x = AX; pts[0].y = 0;
-      for (let i = 0; i < N; i++) {
-        const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-        const f = (d - SEG) / d, wa = i === 0 ? 0 : 0.5, wb = i === 0 ? 1 : 0.5;
-        a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
-      }
-    }
-    { // straighten the cord along the line to the knob so no slack bunches up into a knot
-      const dx = end.x - AX, dy = end.y, len = Math.hypot(dx, dy) || 1, L = N * SEG, s = Math.min(1, L / len);
-      const ex = AX + dx * s, ey = dy * s;
-      pts.forEach((q, i) => { const t = i / N; q.x = AX + (ex - AX) * t; q.y = ey * t; });
-    }
+    // let go from where it is, with no stored speed: the stretched cord springs back and swings, then damps down
     pts.forEach((q) => { q.px = q.x; q.py = q.y; });
-    kick(0, Math.max(-9, Math.min(9, (end.x - AX) * 0.12)));
+    settle = 18;
+    kick(-4, Math.max(-6, Math.min(6, (end.x - AX) * 0.08)));
   };
   knob.addEventListener('pointerup', release);
   knob.addEventListener('pointercancel', release);
