@@ -25,9 +25,9 @@
         "label": "Student app"
       },
       {
-        "src": "assets/interval/kitchen.mp4",
-        "poster": "assets/interval/kitchen-poster.webp",
-        "label": "Kitchen tablet"
+        "src": "assets/interval/tv.mp4",
+        "poster": "assets/interval/tv-poster.webp",
+        "label": "TV above the counter: tokens print as the kitchen marks them ready"
       }
     ],
     "links": [
@@ -64,7 +64,7 @@
       {
         "src": "assets/projects/crm-admin.mp4",
         "poster": "assets/projects/crm-admin-poster.webp",
-        "label": "Admin dashboard · demo data"
+        "label": "Reports, the day timeline and why each hall was suggested · demo data"
       }
     ],
     "links": [
