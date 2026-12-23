@@ -156,137 +156,18 @@ function runIntro() {
     return;
   }
 
-  // ---- Cinematic: RK. -> RADHA KRISHNA. -> words glide into the hero title ----
+  // ---- Entrance: the name rises out of its own baseline, then the page settles around it ----
+  // One idea, built from what is already on the hero: no separate intro layer to hand over from.
   const phone = window.innerWidth < 700;
-  const k = phone ? 0.95 : 1.25;
-  gsap.set(heroChars, { opacity: 0 });
-  gsap.set('.hero-dot', { opacity: 0 });
-
-  const stage = document.createElement('div');
-  stage.className = 'intro';
-  stage.setAttribute('aria-hidden', 'true');
-  stage.innerHTML = '<div class="intro-bg"></div><div class="intro-name">' +
-    '<span class="iw iw1">R<span class="ix"><span>ADHA</span></span></span>' +
-    '<span class="iw iw2">K<span class="ix"><span>RISHNA</span></span><span class="idot">.</span></span></div>';
-  document.body.appendChild(stage);
-  const name = $('.intro-name', stage);
-  const w1 = $('.iw1', stage), w2 = $('.iw2', stage);
-  const xs = $$('.ix', stage);
-  const widths = xs.map((x) => x.firstElementChild.getBoundingClientRect().width);
-  gsap.set(xs, { width: 0 });
-  gsap.set(w2, { marginLeft: 0 });
-  gsap.set(name, { xPercent: -50, yPercent: -50, opacity: 0, y: 12 });
-
-  // Start only once the tab is actually on screen and painted, plus a short beat,
-  // so RK. isn't already gone by the time the browser shows the page.
-  const play = () => {
-    const tl = gsap.timeline({ onComplete: () => { stage.remove(); finish(); } });
-    // 0. RK. is built from lime squares, like a GitHub contribution graph filling in
-    const px = pixelRK(stage, name);
-    const P = px ? 0.95 * k : 0;
-    if (px) {
-      const st = { t: 0 };
-      tl.to(st, { t: 1, duration: 0.8 * k, ease: 'none', onUpdate: () => px.draw(st.t) }, 0);
-      tl.to(px.canvas, { opacity: 0, duration: 0.3 * k, ease: 'power1.out' }, P - 0.1 * k);
-    }
-    // 1. the squares settle into the solid RK.
-    gsap.set(name, { filter: px ? 'none' : 'blur(8px)', scale: px ? 1 : 0.97, y: px ? 0 : 12 });
-    tl.to(name, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: (px ? 0.35 : 0.6) * k, ease: 'power2.out' }, P - 0.15 * k + 0.05);
-    // 2. expands into RADHA KRISHNA.
-    const expandAt = P + 0.05 + 0.5 * k;
-    tl.to(xs, { width: (i) => widths[i], duration: 0.6 * k, ease: 'power3.inOut' }, expandAt)
-      .to(w2, { marginLeft: '0.28em', duration: 0.6 * k, ease: 'power3.inOut' }, expandAt)
-      .set(name, { clearProps: 'filter' });
-    // 3. each word glides into its line of the hero title (measured at that moment)
-    const glideAt = expandAt + 0.6 * k + 0.2; // short hold on RADHA KRISHNA.
-    const glideDur = 0.85 * k;
-    tl.add(() => {
-      const t1 = $('.hero-line-1 [data-split]').getBoundingClientRect();
-      const l2 = $('.hero-line-2 [data-split]').getBoundingClientRect();
-      const dot = $('.hero-dot').getBoundingClientRect();
-      const t2 = { left: l2.left, top: l2.top, width: dot.right - l2.left };
-      [[w1, t1], [w2, t2]].forEach(([w, t]) => {
-        const r = w.getBoundingClientRect();
-        // 2D transforms keep the text re-rendered sharp every frame (no blurry layer that snaps at the end)
-        gsap.to(w, { x: t.left - r.left, y: t.top - r.top, scale: t.width / r.width, transformOrigin: '0 0',
-          force3D: false, duration: glideDur, ease: 'power3.inOut' });
-      });
-    }, glideAt);
-    tl.to($('.intro-bg', stage), { opacity: 0, duration: 0.7 * k, ease: 'power2.inOut' }, glideAt + 0.2 * k);
-    revealHero(tl, glideAt + 0.15 * k, k);
-    // 4. hand over to the real title (same pixels), with a tiny crossfade so nothing pops
-    tl.set(heroChars, { opacity: 1 }, glideAt + glideDur - 0.02)
-      .set('.hero-dot', { opacity: 1 }, glideAt + glideDur - 0.02)
-      .to(name, { opacity: 0, duration: 0.12 }, glideAt + glideDur);
-
-    // Any input skips straight to the end
-    const skip = () => { if (tl.progress() < 1) tl.progress(1); };
-    const cleanup = () => ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => window.removeEventListener(ev, skip));
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, skip, { passive: true }));
-    tl.eventCallback('onComplete', () => { cleanup(); stage.remove(); finish(); });
-  };
-  const whenVisible = (fn) => {
-    if (!document.hidden) return fn();
-    const on = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', on); fn(); } };
-    document.addEventListener('visibilitychange', on);
-  };
-  whenVisible(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(play, 350))));
+  const k = phone ? 0.85 : 1;
+  gsap.set(heroChars, { yPercent: 115, opacity: 1 });
+  gsap.set('.hero-dot', { scale: 0, autoAlpha: 0, transformOrigin: '50% 80%' });
+  const tl = gsap.timeline({ onComplete: finish, delay: 0.15 });
+  tl.to(heroChars, { yPercent: 0, duration: 1.05 * k, ease: 'expo.out', stagger: { each: 0.045 * k } }, 0)
+    .to('.hero-dot', { scale: 1, autoAlpha: 1, duration: 0.6 * k, ease: 'back.out(3)' }, 0.62 * k);
+  revealHero(tl, 0.45 * k, k);
 }
 
-
-// Draw RK. as a grid of squares (4 shades of the accent) that pop in left to right
-function pixelRK(stage, name) {
-  try {
-    const r = name.getBoundingClientRect();
-    if (!r.width) return null;
-    const cs = getComputedStyle(name);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const pad = 20, W = Math.ceil(r.width + pad * 2), H = Math.ceil(r.height + pad * 2);
-    const off = document.createElement('canvas'); off.width = W; off.height = H;
-    const o = off.getContext('2d');
-    o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    o.textBaseline = 'middle'; o.fillStyle = '#000'; if ('letterSpacing' in o) o.letterSpacing = cs.letterSpacing;
-    o.fillText('RK.', pad, H / 2);
-    const fs = parseFloat(cs.fontSize);
-    const cell = Math.max(6, Math.round(fs / 11)), gap = Math.max(1, Math.round(cell * 0.16));
-    const data = o.getImageData(0, 0, W, H).data;
-    const sq = [];
-    for (let y = 0; y < H; y += cell) for (let x = 0; x < W; x += cell) {
-      const i = ((y + (cell >> 1)) * W + (x + (cell >> 1))) * 4 + 3;
-      if (data[i] > 110) sq.push({ x, y, s: Math.random(), shade: Math.random() });
-    }
-    if (!sq.length) return null;
-    const minX = Math.min(...sq.map((q) => q.x)), maxX = Math.max(...sq.map((q) => q.x));
-    sq.forEach((q) => { q.at = 0.62 * ((q.x - minX) / (maxX - minX || 1)) + 0.25 * q.s; });
-    const c = document.createElement('canvas');
-    c.className = 'intro-px'; c.width = W * dpr; c.height = H * dpr;
-    c.style.width = W + 'px'; c.style.height = H + 'px';
-    c.style.left = (r.left - pad) + 'px'; c.style.top = (r.top - pad - 12) + 'px';
-    stage.appendChild(c);
-    const g = c.getContext('2d'); g.scale(dpr, dpr);
-    const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c6ef4e';
-    const alphas = [0.32, 0.55, 0.8, 1];
-    return {
-      canvas: c,
-      draw(t) {
-        g.clearRect(0, 0, W, H);
-        g.fillStyle = acc;
-        sq.forEach((q) => {
-          const k = Math.min(1, Math.max(0, (t - q.at) / 0.12));
-          if (!k) return;
-          // late in the build every square brightens to full, so it reads as solid letters
-          const settle = Math.max(0, (t - 0.82) / 0.18);
-          g.globalAlpha = alphas[Math.floor(q.shade * 4)] + (1 - alphas[Math.floor(q.shade * 4)]) * settle;
-          const s = (cell - gap) * (0.4 + 0.6 * k), off2 = ((cell - gap) - s) / 2;
-          g.fillRect(q.x + off2, q.y + off2, s, s);
-        });
-        g.globalAlpha = 1;
-      }
-    };
-  } catch (e) { return null; }
-}
-
-// A soft light follows the cursor across the hero
 function initSpotlight() {
   const hero = $('.hero');
   if (!hero || !FINE_POINTER) return;

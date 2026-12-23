@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silent Voice — case study · P.M. Radha Krishna</title>
+  <meta name="description" content="Silent Voice: an Indian Sign Language to English translator that runs entirely in the browser." />
+  <meta name="theme-color" content="#08080b" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i8G1RqWKTB16ieyOx3XiOQ1ebfKNZNnpSWcodcdJuiA='; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23d4ff3f'/%3E%3C/svg%3E" />
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('rk-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="case.css" />
+  <script defer src="case.js"></script>
+  
+</head>
+<body class="case">
+  <nav class="case-nav">
+    <a href="index.html#work" class="case-back" data-cursor="link">← All projects</a>
+    <div class="case-nav-right">
+      <a href="RESUME.pdf" download="P.M._Radha_Krishna_Resume.pdf" class="nav-pill">Resume ↓</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="case-hero case-hero-wide">
+      <div class="case-hero-copy">
+        <p class="project-status mono">In progress · runs entirely in the browser · live webcam accuracy still being measured</p>
+        <h1 class="case-title">Silent Voice</h1>
+        <p class="case-lede">Sign in Indian Sign Language at a webcam and the words appear on screen. Type English and watch it signed back from real recordings. People express themselves through action; this lets that action be heard.</p>
+        <dl class="case-facts">
+          <div><dt class="mono">Role</dt><dd>Model, data pipeline and the whole web app (built with AI assistance); a teammate explored a Transformer model</dd></div>
+          <div><dt class="mono">Stack</dt><dd>Python · PyTorch · MediaPipe · FastAPI · React · JavaScript inference</dd></div>
+          <div><dt class="mono">Proof</dt><dd>95.95% on 642 unseen clips · 261/261 reference signs match between Python and the browser</dd></div>
+        </dl>
+        <p class="case-links"><a class="btn btn-primary" href="https://github.com/Radha-Krishna-19/Silent-Voice" target="_blank" rel="noopener">Source on GitHub ↗</a></p>
+      </div>
+      <figure class="tablet">
+        <video class="demo" src="assets/projects/silent-voice.mp4" poster="assets/projects/silent-voice-poster.webp" muted loop playsinline autoplay preload="metadata"></video>
+        <figcaption class="mono">The app, recorded: a real recording signing on the home page, then the 3-D sign dictionary</figcaption>
+      </figure>
+    </header>
+
+    <section class="case-section">
+      <h2>The problem</h2>
+      <div class="case-cols">
+        <p>Most people around a deaf signer don't know sign language, and an interpreter isn't there for everyday moments: a shop counter, a classroom question, a doctor's waiting room. Most published Indian Sign Language work reports results on around twenty signs.</p>
+        <p>I wanted something closer to useful: hundreds of real words, running on any laptop with a webcam, without sending anyone's video to a server.</p>
+      </div>
+    </section>
+
+    <section class="case-section">
+      <h2>Four decisions</h2>
+      <ol class="decisions">
+        <li>
+          <h3>Read landmarks, not video</h3>
+          <p>MediaPipe turns each camera frame into 75 points: 21 on each hand and 33 on the body. The model never sees a face or a room, the data per sign drops from megabytes to a 60 × 225 grid of numbers, and a small network can learn from the 261-word INCLUDE dataset.</p>
+        </li>
+        <li>
+          <h3>A 1-D CNN over a BiLSTM, chosen by measuring</h3>
+          <p>Both were trained on the same split and tested on 642 clips neither had seen. The 1-D convolutional network scored <b>95.95%</b>, the BiLSTM <b>91.7%</b>; the CNN is also smaller and faster per sign, so it became the model the app uses.</p>
+        </li>
+        <li>
+          <h3>Fixing the gap between test and real use</h3>
+          <p>The model scored well on the test set but failed live. The cause: training data and webcam frames were positioned differently in the picture. Every sign is now put into one frame of reference first (body centred on the shoulders, each hand measured from its own wrist and scaled), in training and live alike. On the reference recordings, recognition went from 143 of 261 signs correct to all 261.</p>
+        </li>
+        <li>
+          <h3>Moving the model into the browser</h3>
+          <p>I ported the preprocessing and the network to plain JavaScript (batch-norm folded into the convolutions) so recognition runs on the visitor's machine and the site needs no server. A parity script checks the port against PyTorch: outputs agree to within 0.000002, and all 261 reference signs get the same answer in both.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="case-section">
+      <h2>How I know it works</h2>
+      <ul class="proof">
+        <li><b class="num">95.95%</b><span>of 642 held-out clips named correctly, across 261 signs</span></li>
+        <li><b class="num">91.7%</b><span>for the BiLSTM on the same clips, the model it beat</span></li>
+        <li><b class="num">261/261</b><span>reference signs get the same answer from the Python model and the browser port</span></li>
+        <li><b class="num">0</b><span>video frames leave the visitor's device; only 75 points per frame are ever computed</span></li>
+      </ul>
+    </section>
+
+    <section class="case-section">
+      <h2>Both directions</h2>
+      <div class="case-cols">
+        <p><b>Sign → English.</b> A segmenter cuts one sign out of the stream when the hands come up and go down again, stretches it to 60 frames and the network names it, with its two closest alternatives. Recognised words collect into a sentence.</p>
+        <p><b>English → Sign.</b> Typed English is reduced to sign order (gloss) by rules, and each word is replayed in 3-D from the same landmark recording the model learned from. The dictionary lets you practise a sign at your camera and get a score for hand shape, placement and movement.</p>
+      </div>
+    </section>
+
+    <section class="case-section">
+      <h2>What's next</h2>
+      <ul class="next">
+        <li>Measure live accuracy with real signers, not only recorded clips.</li>
+        <li>Continuous signing: whole sentences without pausing between words.</li>
+        <li>More signers in training, so different hands and speeds are recognised as well as the dataset's.</li>
+        <li>Check speed on low-end phones and fall back gracefully.</li>
+      </ul>
+      <p class="case-links"><a class="btn btn-ghost" href="index.html#work">← Back to all projects</a></p>
+    </section>
+  </main>
+</body>
+</html>

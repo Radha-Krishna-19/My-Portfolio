@@ -10,14 +10,35 @@
       "Stock is taken in one atomic database step, so the last item sells only once.",
       "Only a signed payment-gateway confirmation moves an order to the kitchen, and refunds go out exactly once."
     ],
-    "logos": ["python", "fastapi", "mongodb", "react", "docker", "githubactions"],
+    "logos": [
+      "python",
+      "fastapi",
+      "mongodb",
+      "react",
+      "docker",
+      "githubactions"
+    ],
     "media": [
-      { "src": "assets/interval/student.mp4", "poster": "assets/interval/student-poster.webp", "label": "Student app" },
-      { "src": "assets/interval/kitchen.mp4", "poster": "assets/interval/kitchen-poster.webp", "label": "Kitchen tablet" }
+      {
+        "src": "assets/interval/student.mp4",
+        "poster": "assets/interval/student-poster.webp",
+        "label": "Student app"
+      },
+      {
+        "src": "assets/interval/kitchen.mp4",
+        "poster": "assets/interval/kitchen-poster.webp",
+        "label": "Kitchen tablet"
+      }
     ],
     "links": [
-      { "label": "Case study", "href": "interval.html" },
-      { "label": "GitHub", "href": "https://github.com/Radha-Krishna-19/interval" }
+      {
+        "label": "Case study",
+        "href": "interval.html"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Radha-Krishna-19/interval"
+      }
     ]
   },
   {
@@ -31,12 +52,26 @@
       "A rooms-by-hours day timeline: click a free hour to book it.",
       "Role-based access, Docker Compose, GitHub Actions CI and 79 automated tests."
     ],
-    "logos": ["nodejs", "express", "react", "mongodb", "docker", "githubactions"],
+    "logos": [
+      "nodejs",
+      "express",
+      "react",
+      "mongodb",
+      "docker",
+      "githubactions"
+    ],
     "media": [
-      { "src": "assets/projects/crm-admin.mp4", "poster": "assets/projects/crm-admin-poster.webp", "label": "Admin dashboard · demo data" }
+      {
+        "src": "assets/projects/crm-admin.mp4",
+        "poster": "assets/projects/crm-admin-poster.webp",
+        "label": "Admin dashboard · demo data"
+      }
     ],
     "links": [
-      { "label": "GitHub", "href": "https://github.com/Radha-Krishna-19/campus-resource-management" }
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Radha-Krishna-19/campus-resource-management"
+      }
     ]
   },
   {
@@ -50,12 +85,24 @@
       "Principal-variation search with iterative deepening, null-move pruning, late-move reductions and a Zobrist-hashed transposition table.",
       "Game review in the browser: every move labelled from best to blunder by how much winning chance it gave away, with accuracy for each side."
     ],
-    "logos": ["python", "fastapi", "react", "pytest"],
+    "logos": [
+      "python",
+      "fastapi",
+      "react",
+      "pytest"
+    ],
     "media": [
-      { "src": "assets/projects/chess-web.mp4", "poster": "assets/projects/chess-web-poster.webp", "label": "The engine replying in the browser" }
+      {
+        "src": "assets/projects/chess-review.mp4",
+        "poster": "assets/projects/chess-review-poster.webp",
+        "label": "Game review: every move labelled by the engine"
+      }
     ],
     "links": [
-      { "label": "GitHub", "href": "https://github.com/Radha-Krishna-19/Stockfish-Style-Chess-Engine" }
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Radha-Krishna-19/Stockfish-Style-Chess-Engine"
+      }
     ]
   },
   {
@@ -69,11 +116,24 @@
       "Runs fully in the browser: my JavaScript port of the model matches PyTorch to within 0.000002, so the live demo needs no server.",
       "The full-stack app: FastAPI and React, streaming live over WebSockets."
     ],
-    "logos": ["python", "pytorch", "mediapipe", "fastapi", "react"],
+    "logos": [
+      "python",
+      "pytorch",
+      "mediapipe",
+      "fastapi",
+      "react"
+    ],
     "media": [],
     "hand": true,
     "links": [
-      { "label": "GitHub", "href": "https://github.com/Radha-Krishna-19/Silent-Voice" }
+      {
+        "label": "Case study",
+        "href": "silent-voice.html"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Radha-Krishna-19/Silent-Voice"
+      }
     ]
   }
 ]
